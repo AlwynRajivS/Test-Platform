@@ -7,28 +7,36 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#f3f5fb;--card:#fff;--tx:#162036;--mu:#5d6985;--ac:#1d4ed8;--ac2:#0d9488;--bd:#dde3f0;--sb:#0f1b3d;--dg:#dc2626}
-[data-theme=dark]{--bg:#0b1020;--card:#151d36;--tx:#e6ebf8;--mu:#93a0c0;--ac:#6c9bff;--ac2:#2dd4bf;--bd:#26304f;--sb:#080d1c;--dg:#f87171}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-#sb{position:fixed;inset:0 auto 0 0;width:230px;background:var(--sb);color:#cfd8f3;padding:14px;overflow:auto;transition:.25s;z-index:20}
-#sb h1{font:700 17px Georgia,serif;color:#fff;margin:4px 6px 14px}#sb h1 small{display:block;font:12px 'Segoe UI';color:#8ea0d0}
-#nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px}
-#nav button:hover{background:#ffffff14}#nav button.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff}
-#main{margin-left:230px}header{display:flex;gap:8px;align-items:center;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
-header b{font-size:18px}.sp{flex:1}#hb{display:none}
-main{padding:20px;max-width:1300px}
-button,.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:9px}
-.p{background:var(--ac);color:#fff;border-color:var(--ac)}.d{color:var(--dg)}button:hover{filter:brightness(1.08)}
-input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);width:100%}
+:root{--bg:#f3f5fb;--card:#fff;--tx:#0f172a;--mu:#64748b;--ac:#4f46e5;--ac2:#06b6d4;--bd:#e4e8f1;--sb:#0f172a;--dg:#ef4444;--ok:#16a34a;--sh:0 1px 2px #0f172a0a,0 10px 30px #0f172a0d}
+[data-theme=dark]{--bg:#0a0f1e;--card:#131a2e;--tx:#e8edf9;--mu:#93a0c0;--ac:#818cf8;--ac2:#22d3ee;--bd:#242d49;--sb:#070b16;--dg:#f87171;--ok:#4ade80;--sh:0 1px 2px #0006,0 10px 30px #0004}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font:15px/1.5 Inter,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+#sb{position:fixed;inset:0 auto 0 0;width:240px;background:linear-gradient(180deg,var(--sb),#1e1b4b);color:#cbd5f5;padding:16px 12px;overflow:auto;transition:transform .28s;z-index:40}
+#sb h1{font:700 17px Georgia,serif;color:#fff;margin:4px 8px 16px}#sb h1 small{display:block;font:12px 'Segoe UI';color:#94a3d8;margin-top:2px}
+#nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:11px 13px;border-radius:12px;cursor:pointer;font-size:14px;margin-bottom:2px}
+#nav button:hover{background:#ffffff14}#nav button.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;box-shadow:0 6px 16px #4f46e555}
+#main{margin-left:240px;min-height:100dvh}
+header{display:flex;gap:8px;align-items:center;padding:12px 22px;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+header b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp{flex:1}#hb{display:none}
+#who{font-size:13px;color:var(--mu);background:var(--bg);padding:4px 12px;border-radius:20px;border:1px solid var(--bd)}
+main{padding:22px;max-width:1320px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:11px;transition:.15s}
+button:hover,.btn:hover{border-color:var(--ac)}button:active{transform:scale(.97)}button:disabled{opacity:.6}
+.p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;box-shadow:0 4px 14px #4f46e540}.p:hover{filter:brightness(1.07)}.d{color:var(--dg)}
+input,select,textarea{font:inherit;padding:9px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);width:100%;transition:.15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center}.bar input,.bar select{width:auto;flex:1;min-width:140px}
 .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
-.kp{border-left:4px solid var(--ac2)}.kp b{display:block;font:700 26px Georgia,serif}.kp span{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.kp{border:0;border-left:4px solid var(--ac2);position:relative;overflow:hidden}.kp b{display:block;font:700 27px Georgia,serif}.kp span{color:var(--mu);font-size:13px}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.tw{overflow:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--sb);color:#fff;text-align:left;position:sticky;top:0}
-th,td{padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}tr:hover td{background:var(--bg)}td{max-width:320px;overflow:hidden;text-overflow:ellipsis}table.rp td{max-width:none;white-space:normal}
-.tag{padding:2px 8px;border-radius:20px;font-size:12px;background:var(--bd)}.ok{background:#16a34a33;color:#16a34a}.bad{background:#dc262633;color:var(--dg)}.wn{background:#f59e0b33;color:#d97706}
+.tw{overflow:auto;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--sb);color:#fff;text-align:left;position:sticky;top:0;font-weight:600}
+th,td{padding:9px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}tr:hover td{background:color-mix(in srgb,var(--ac) 6%,transparent)}td{max-width:320px;overflow:hidden;text-overflow:ellipsis}table.rp td{max-width:none;white-space:normal}
+.tag,.chip{padding:3px 10px;border-radius:20px;font-size:12px;background:var(--bd);display:inline-block}.chip{font-size:13px;font-weight:600;padding:5px 13px}
+.ok{background:#16a34a26;color:var(--ok)}.bad{background:#ef444426;color:var(--dg)}.wn{background:#f59e0b2e;color:#d97706}
+#snk{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#0f172a;color:#fff;padding:11px 20px;border-radius:30px;z-index:200;opacity:0;pointer-events:none;transition:.3s;max-width:90vw;box-shadow:0 10px 30px #0006;font-size:14px}#snk.on{opacity:1;transform:translate(-50%,0)}
+#bk{display:none;position:fixed;inset:0;background:#020617a0;backdrop-filter:blur(3px);z-index:35}#bk.o{display:block}
+#bn{display:none}
 #lg{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;background:linear-gradient(120deg,#0f1b3d,#1d4ed8,#0d9488,#0f1b3d);background-size:300% 300%;animation:bg 14s ease infinite}
 @keyframes bg{50%{background-position:100% 50%}}
 #lc{position:absolute;inset:0;width:100%;height:100%}
@@ -56,13 +64,33 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}tr:h
 .shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 @media(max-width:760px){.lw{grid-template-columns:1fr;gap:18px}.lb{text-align:center}.lb h1{font-size:23px}.lb p{margin:auto}.lo{margin:auto}.lf2{justify-content:center}.lf2 span:nth-child(n+4){display:none}}
 @media(prefers-reduced-motion:reduce){#lg,#lg *{animation:none!important}}
-#md{display:none;position:fixed;inset:0;background:#0009;z-index:50;align-items:center;justify-content:center;padding:12px}
-.box{background:var(--card);border-radius:16px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto}
-.box label{display:block;margin:8px 0;font-size:13px;color:var(--mu)}.chk{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--bd)}.chk input{width:auto}
+
+#md{display:none;position:fixed;inset:0;background:#020617b8;backdrop-filter:blur(5px);z-index:100;align-items:center;justify-content:center;padding:16px;animation:fi .2s}@keyframes fi{from{opacity:0}}
+.box{position:relative;background:var(--card);border-radius:24px;width:min(660px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 90px #000a;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.bd{padding:20px;overflow:auto;flex:1;overscroll-behavior:contain}.bd h3{margin:0 40px 8px 0}
+.box label{display:block;margin:8px 0;font-size:13px;color:var(--mu)}.chk{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}.chk input{width:auto}
+.x{position:absolute;right:12px;top:12px;width:34px;height:34px;padding:0;border-radius:50%;z-index:2;line-height:1}
+.ah{padding:20px 60px 6px 22px}.ah h3{margin:0}.ah small{display:block;color:var(--mu)}
+.as{display:flex;gap:8px;flex-wrap:wrap;padding:8px 22px}.am{overflow:auto;flex:1;padding:0 22px 10px;overscroll-behavior:contain}.af{padding:12px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--card)}.af button{width:100%;padding:13px;font-weight:600;font-size:15px}
+.hint{color:var(--mu);font-size:13px;margin:6px 0 10px}
+.ar{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--bd);border-radius:14px;margin:7px 0;cursor:pointer;user-select:none;transition:.15s}
+.ar small{display:block;color:var(--mu);font-size:12px}.ar .pl{margin-left:auto;font-weight:700;font-size:12px;padding:5px 12px;border-radius:20px;background:#16a34a26;color:var(--ok)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));flex:none}
+.ar.ab{background:#ef44441a;border-color:#ef444477}.ar.ab .pl{background:#ef444430;color:var(--dg)}.ar.ab .av{background:var(--dg)}
+.nt{border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin:6px 0;display:flex;gap:10px;align-items:flex-start}.nt p{margin:2px 0;white-space:pre-wrap}.nt small{color:var(--mu)}.nt>div{flex:1}
 .rp{font-family:'Times New Roman',serif}.rp h3{text-align:center;margin:4px}.rp p{text-align:center;margin:2px;color:var(--mu)}
-@media(max-width:800px){#sb{transform:translateX(-100%)}#sb.o{transform:none}#main{margin-left:0}#hb{display:block}main{padding:12px}}
+@media(max-width:900px){#sb{transform:translateX(-100%)}#sb.o{transform:none}#main{margin-left:0}#hb{display:block}main{padding:14px 12px 90px}header{padding:10px 12px}
+ #bn{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ #bn button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:0;font-size:11px;color:var(--mu);padding:4px 0;border-radius:12px}#bn button i{font-style:normal;font-size:20px}#bn button.on{color:var(--ac);font-weight:700}
+ #snk{bottom:84px}}
+@media(max-width:640px){#md{padding:0;align-items:flex-end}.box{width:100%;max-height:94dvh;border-radius:24px 24px 0 0}#who{display:none}.k{grid-template-columns:1fr 1fr}.kp b{font-size:22px}.g2{grid-template-columns:1fr}
+ .stack tr:first-child{display:none}.stack,.stack tbody,.stack tr,.stack td{display:block;width:100%}.stack{border:0}.stack tr{border:1px solid var(--bd);border-radius:14px;margin:10px 0;padding:6px 10px;background:var(--card);box-shadow:var(--sh)}
+ .stack td{display:flex;justify-content:space-between;gap:12px;border:0;white-space:normal;max-width:none;text-align:right;padding:5px 0}.stack td::before{content:attr(data-label);color:var(--mu);font-weight:600;text-align:left;flex:none}.stack td:not([data-label])::before{content:none}.stack td:not([data-label]){justify-content:flex-end;flex-wrap:wrap}
+ .tw:has(.stack){border:0;background:none;overflow:visible}.bar button,.bar .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body data-theme="light">
-<aside id="sb"><h1>ECE Placement &amp; Training<small>Student Tracking Portal</small></h1><nav id="nav"></nav></aside>
+<div id="bk"></div><aside id="sb"><h1>ECE Placement &amp; Training<small>Student Tracking Portal</small></h1><nav id="nav"></nav></aside>
 <div id="main"><header><button id="hb">☰</button><b id="ttl"></b><span class="sp"></span><span id="who" style="font-size:13px;color:var(--mu)"></span><button id="th" title="Theme">🌓</button><button id="out" title="Log out">🚪</button></header><main id="v"></main></div>
 <div id="lg"><canvas id="lc"></canvas><div class="lw">
 <section class="lb"><div class="lo">📡</div><h1>ECE Placement &amp; Training Portal</h1><p>Follow every student from the first training session to the final offer letter.</p>
@@ -72,13 +100,13 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}tr:h
 <div class="fl"><input id="lp" type="password" placeholder=" " autocomplete="current-password" required><label for="lp">Password</label><button type="button" id="ls" class="eye" title="Show password">👁</button></div>
 <p id="lcap">⚠ Caps Lock is on</p><label class="rm"><input type="checkbox" id="lr"> Remember my username</label>
 <p id="le"></p><button class="lbtn" id="lb"><span>Log in</span><i class="spin"></i></button><p id="lh"></p></form></div></div>
-<div id="md"></div>
+<div id="bn"></div><div id="snk"></div><div id="md"></div>
 <script>
 const $=s=>document.querySelector(s),num=x=>+x||0,uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const KEYS=['Users','Students','Companies','Placed','Faculty','Sessions','Attendance','Assessments'];
+const KEYS=['Users','Students','Companies','Placed','Faculty','Sessions','Attendance','Assessments','Remarks'];
 /* ===== BACKEND SETTING: paste only your Apps Script Web App URL ===== */
-const GAS_URL='https://script.google.com/macros/s/AKfycbxbG2Mm0a7vgpFsV2y2xJF8LH6UkeRJ5ZLazDuuk-7TKqsze2ajd97sBUgTybboqYWk/exec';   // e.g. https://script.google.com/macros/s/AKfy.../exec
+const GAS_URL='https://script.google.com/macros/s/AKfycbxj4Tk0vJHtJWhObptXoftxwyClM7QiDS8ohu7FQuCDQSEiBqx6uSPK18m53FBIPxm5/exec';   // e.g. https://script.google.com/macros/s/AKfy.../exec
 /* ===================================================================== */
 let DB={},cur='dash',TOK=sessionStorage.getItem('tok')||'',ROLE=sessionStorage.getItem('role')||'',USER=sessionStorage.getItem('user')||'',FNAME=sessionStorage.getItem('fname')||'',PRE='';
 const CFG=GAS_URL.startsWith('https://')?{url:GAS_URL}:{};   // no URL = demo mode
@@ -96,8 +124,8 @@ const NAVF=[['fdash','🏠 My Dashboard'],['fses','📅 My Sessions'],['ment','�
 const stu=r=>DB.Students.find(s=>s.RollNo==r||s.Name==r);
 async function call(a,p={}){if(!CFG.url){localStorage.setItem('db',JSON.stringify(DB));return{ok:1}}
  try{const r=await fetch(CFG.url,{method:'POST',body:JSON.stringify({a,t:TOK,...p})});const j=await r.json();if(!j.ok){toast(j.err);if(j.auth)logout();else if(a!='all')load()}return j}catch(e){toast('Backend error: '+e);return{}}}
-function toast(m){alert(m)}
-function modal(h){const m=$('#md');m.innerHTML='<div class="box">'+h+'<p><button onclick="closeM()">Close</button></p></div>';m.style.display='flex'}
+let TT;function toast(m){const s=$('#snk');s.textContent=m;s.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>s.classList.remove('on'),3200)}
+function modal(h,flat){const m=$('#md');m.innerHTML='<div class="box"><button class="x" onclick="closeM()" title="Close">✕</button>'+(flat?h:'<div class="bd">'+h+'</div>')+'</div>';m.style.display='flex'}
 function closeM(){$('#md').style.display='none'}
 function seed(){const n='Arun Bala Chitra Divya Elan Farah Gokul Hari Indu Jegan Kavin Lakshmi'.split(' ');KEYS.forEach(k=>DB[k]=[]);
  DB.Users=[{ID:1,Username:'admin',Password:'admin123',Role:'Admin'}];
@@ -106,10 +134,10 @@ function seed(){const n='Arun Bala Chitra Divya Elan Farah Gokul Hari Indu Jegan
  [[0,0],[1,1],[2,2],[3,0],[5,1]].forEach(([s,c],i)=>{const t=DB.Students[s],co=DB.Companies[c];DB.Placed.push({ID:'p'+i,RollNo:t.RollNo,Name:t.Name,Batch:t.Batch,Section:t.Section,Company:co.Company,Salary:co.Package,Date:'2025-12-0'+(i+1),Month:'December',Year:2025})});
  DB.Faculty=[{ID:'F01',Name:'Dr. Meena',Department:'ECE',Password:'faculty123'},{ID:'F02',Name:'Mr. Karthik',Department:'ECE',Password:'faculty123'}];
  DB.Sessions=[['Aptitude','f1'],['Verbal','f2'],['Coding','f1']].map((s,i)=>({ID:'s'+i,Topic:s[0],Date:'2025-0'+(i+6)+'-10',Faculty:DB.Faculty[s[1]=='f1'?0:1].Name,Batch:'2022-26',Section:'',Mode:'',Students:'',Covered:''}));
- DB.Sessions.forEach(s=>DB.Students.forEach(t=>DB.Attendance.push({ID:uid(),SessionID:s.ID,RollNo:t.RollNo,Status:Math.random()>.25?'P':'A'})));
+ DB.Sessions.forEach(s=>{s.Roster=DB.Students.map(t=>t.RollNo).join(',');s.MarkedOn='demo';s.MarkedBy='Demo';DB.Students.forEach(t=>{if(Math.random()<.25)DB.Attendance.push({ID:uid(),SessionID:s.ID,RollNo:t.RollNo,Status:'A'})})});
  DB.Students.forEach(t=>DB.Assessments.push({ID:uid(),RollNo:t.RollNo,Test:'Mock 1',Date:'2025-08-01',Score:Math.round(30+Math.random()*65),Max:100}))}
 async function load(){if(CFG.url){const r=await call('all');if(r.ok)DB=r.data;else{DB={};KEYS.forEach(k=>DB[k]=[]);toast('Could not connect. Check GAS_URL at the top of the script, and that the Web App is deployed with access "Anyone".')}}
- else{DB=JSON.parse(localStorage.getItem('db')||'null');if(!DB){seed();localStorage.setItem('db',JSON.stringify(DB))}}go(cur)}
+ else{DB=JSON.parse(localStorage.getItem('db')||'null');if(!DB){seed();localStorage.setItem('db',JSON.stringify(DB))}}DB.Remarks=DB.Remarks||[];go(cur)}
 function cfg(){modal(`<h3>Backend settings</h3><p style="font-size:13px;color:var(--mu)">Leave URL empty to use demo mode (data saved in this browser only). Paste your Apps Script Web App /exec URL to use Google Sheets.</p><label>Web App URL<input id=cu value="${CFG.url||''}"></label><label>Username<input id=cn value="${CFG.u||''}"></label><label>Password<input id=cp type=password value="${CFG.p||''}"></label><button class=p onclick="CFG={url:cu.value.trim(),u:cn.value,p:cp.value};localStorage.setItem('cfg',JSON.stringify(CFG));closeM();load()">Save &amp; connect</button> <button class=d onclick="if(confirm('Reset demo data?')){localStorage.removeItem('db');load();closeM()}">Reset demo</button>`)}
 function opts(o){return o=='SC'?Object.values(scopes):o=='C'?DB.Companies.map(c=>c.Company):o=='F'?DB.Faculty.map(f=>f.Name):o||[]}
 function openForm(en,id){if(en=='Sessions')return sesForm(id);const c=E[en],row=id?DB[en].find(x=>String(x.ID)==String(id)):null;
@@ -165,24 +193,40 @@ function up(en,file){const r=new FileReader();r.onload=async e=>{const w=XLSX.re
  toast((await addRows(en,nw))+' rows added, '+up_+' existing rows updated. Use ✎ Edit to correct any row.');go(cur)};r.readAsArrayBuffer(file)}
 function tbl(en){const c=E[en],h=c.f.map(x=>x[0]);$('#v').innerHTML=`<div class=bar><input id=q placeholder="Search ${en}…"><button class=p onclick="openForm('${en}')">＋ Add</button><button onclick="tmpl('${en}')">⬇ Template</button><button onclick="exp('${en}')">⬇ Excel</button><label class=btn>⬆ Upload Excel<input type=file hidden accept=".xlsx,.xls,.csv" onchange="up('${en}',this.files[0])"></label></div><div class=tw id=tb></div>`;
  const draw=()=>{const q=$('#q').value.toLowerCase(),rows=DB[en].filter(r=>JSON.stringify(r).toLowerCase().includes(q));
- $('#tb').innerHTML=`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}<th></th></tr>${rows.map(r=>`<tr>${h.map(x=>`<td title="${esc(r[x])}">${(en=='Users'||en=='Faculty')&&x=='Password'?'••••':r[x]??''}</td>`).join('')}<td>${c.act?`<button onclick='${'attend'}(${JSON.stringify(r.ID)})'>${c.act[0]}</button> `:''}<button onclick="openForm('${en}','${r.ID}')">✎ Edit</button> <button class=d onclick="del('${en}','${r.ID}')">🗑 Delete</button></td></tr>`).join('')||`<tr><td colspan=9>No records yet. Add one or upload an Excel file.</td></tr>`}</table>`};
+ $('#tb').innerHTML=`<table class=stack><tr>${h.map(x=>`<th>${x}</th>`).join('')}<th></th></tr>${rows.map(r=>`<tr>${h.map(x=>`<td data-label="${x}" title="${esc(r[x])}">${(en=='Users'||en=='Faculty')&&x=='Password'?'••••':r[x]??''}</td>`).join('')}<td>${c.act?`<button onclick='${'attend'}(${JSON.stringify(r.ID)})'>${c.act[0]}</button> `:''}<button onclick="openForm('${en}','${r.ID}')">✎ Edit</button> <button class=d onclick="del('${en}','${r.ID}')">🗑 Delete</button></td></tr>`).join('')||`<tr><td colspan=9>No records yet. Add one or upload an Excel file.</td></tr>`}</table>`};
  $('#q').oninput=draw;draw()}
-/* ---- attendance (admin and faculty) ---- */
+/* ---- attendance popup: only ABSENTEES are saved, everyone else is present ---- */
+let AC=null;
 const sp=v=>String(v??'').split(',').map(x=>x.trim()).filter(Boolean),
-roster=(s,m)=>{const R=sp(s.Students),B=sp(s.Batch),S=sp(s.Section);return DB.Students.filter(t=>s.Mode=='Selected'?R.includes(String(t.RollNo)):(!B.length||B.includes(String(t.Batch)))&&(!S.length||S.includes(String(t.Section)))&&inScope(t,m||scKey(s.Scope)))};
-function attend(id,mode){const s=DB.Sessions.find(x=>x.ID==id),adm=ROLE!='Faculty'&&s.Mode!='Selected',m=mode||scKey(s.Scope),old=DB.Attendance.filter(a=>a.SessionID==id);
- const cur=mode?new Map([...document.querySelectorAll('.ac')].map(c=>[c.value,c.checked])):new Map(),cv=mode?$('#cov').value:(s.Covered||'');
- const L=roster(s,m);
- const on=t=>{if(cur.has(t.RollNo))return cur.get(t.RollNo);const r=old.find(a=>a.RollNo==t.RollNo);return r?r.Status=='P':true};
- modal(`<h3>${esc(s.Topic)} – ${s.Date}</h3><p style="color:var(--mu);margin:0">Faculty: ${esc(s.Faculty)} · Mapped to: ${s.Mode=='Selected'?'selected students':'batch '+(s.Batch||'all')+' / section '+(s.Section||'all')}${s.MarkedOn?' · Last saved: '+esc(s.MarkedBy)+', '+esc(s.MarkedOn):''}</p>
- <label>Topics covered in this session<textarea id=cov rows=3>${esc(cv)}</textarea></label>
- ${adm?`<label>Students to include<select onchange="attend('${id}',this.value)">${Object.entries(scopes).map(([k,v])=>`<option value=${k} ${k==m?'selected':''}>${v}</option>`).join('')}</select></label>`:''}
- <p style="color:var(--mu)">${L.length} students. Tick = Present. ${adm?'Students outside this list keep their saved attendance.':''}</p>
- <label class=chk><input type=checkbox onclick="document.querySelectorAll('.ac').forEach(c=>c.checked=this.checked)"> <b>All</b></label>${L.map(t=>`<label class=chk><input class=ac type=checkbox value="${t.RollNo}" ${on(t)?'checked':''}> ${t.RollNo} – ${t.Name}${offers(t.RollNo).length?' <span class="tag ok">placed</span>':''}</label>`).join('')||'<p>No students match this selection.</p>'}<p><button class=p onclick="saveAtt('${id}')">Save attendance</button></p>`)}
-async function saveAtt(id){const s=DB.Sessions.find(x=>x.ID==id),sh=[...document.querySelectorAll('.ac')],shown=new Set(sh.map(c=>c.value)),rows=sh.map(c=>({ID:uid(),SessionID:id,RollNo:c.value,Status:c.checked?'P':'A'})),
- all=DB.Attendance.filter(a=>a.SessionID==id&&!shown.has(a.RollNo)).concat(rows);
- s.Covered=$('#cov').value.trim();s.MarkedBy=ROLE=='Faculty'?FNAME:'Admin ('+USER+')';s.MarkedOn=new Date().toLocaleString('en-GB');
- DB.Attendance=DB.Attendance.filter(a=>a.SessionID!=id).concat(all);await call('replace',{sheet:'Attendance',field:'SessionID',value:id,rows:all});await call('update',{sheet:'Sessions',rows:[s]});closeM();toast('Attendance saved');go(cur)}
+roster=(s,m)=>{const R=sp(s.Students),B=sp(s.Batch),S=sp(s.Section);return DB.Students.filter(t=>s.Mode=='Selected'?R.includes(String(t.RollNo)):(!B.length||B.includes(String(t.Batch)))&&(!S.length||S.includes(String(t.Section)))&&inScope(t,m||scKey(s.Scope)))},
+attList=s=>{const ids=new Set(roster(s).map(t=>String(t.RollNo)));sp(s.Roster).forEach(x=>ids.add(x));return DB.Students.filter(t=>ids.has(String(t.RollNo)))},
+mapTxt=s=>s.Mode=='Selected'?'Selected students':'Batch '+(s.Batch||'all')+' · Sec '+(s.Section||'all'),
+ix=()=>{if(AC)return AC;const ab={},lg={},ro={};DB.Attendance.forEach(a=>{const k=a.SessionID,x=String(a.RollNo);(lg[k]=lg[k]||new Set()).add(x);if(a.Status=='A')(ab[k]=ab[k]||new Set()).add(x)});DB.Sessions.forEach(q=>{ro[q.ID]=q.Roster?new Set(sp(q.Roster)):(lg[q.ID]||new Set())});return AC={ab,ro}},
+sAtt=(q,f)=>{const X=ix(),a=X.ab[q.ID]||new Set(),t=[...(X.ro[q.ID]||[])].filter(x=>!f||inS(x,f)),l=t.filter(x=>a.has(x));return{tot:t.length,abs:l.length,absL:l}},
+taken=q=>!!(q.MarkedOn||(ix().ro[q.ID]||{size:0}).size);
+function attend(id){const s=DB.Sessions.find(x=>x.ID==id),L=attList(s),old=ix().ab[id]||new Set();
+ modal(`<div class=ah><h3>${esc(s.Topic)}</h3><small>${esc(s.Date)} · ${esc(s.Faculty)} · ${esc(mapTxt(s))}</small>${s.MarkedOn?`<small>Last saved by ${esc(s.MarkedBy)} · ${esc(s.MarkedOn)}</small>`:''}</div>
+ <div class=as><span class="chip ok" id=cP></span><span class="chip bad" id=cA></span><span class=chip>${L.length} students</span></div>
+ <div class=am><label>Topics covered in this session<textarea id=cov rows=2 placeholder="What was covered today?">${esc(s.Covered)}</textarea></label>
+ <p class=hint>Everyone is <b>Present</b> by default. <b>Tap a student to mark Absent</b> – only absentees are saved.</p>
+ <div class=bar><input id=aq placeholder="🔍 Search name / roll no"><button onclick="markAll(0)">All present</button><button onclick="markAll(1)">All absent</button></div>
+ <div id=al>${L.map(t=>`<div class="ar ${old.has(String(t.RollNo))?'ab':''}" data-r="${esc(t.RollNo)}" onclick="tgl(this)"><span class=av>${esc(String(t.Name||'?')[0])}</span><div><b>${esc(t.Name)}</b><small>${esc(t.RollNo)} · Sec ${esc(t.Section)}${offers(t.RollNo).length?' · placed':''}</small></div><span class=pl></span></div>`).join('')||'<p>No students match this session mapping.</p>'}</div></div>
+ <div class=af><button class=p id=sv onclick="saveAtt('${id}')"></button></div>`,1);
+ aq.oninput=()=>document.querySelectorAll('.ar').forEach(x=>x.style.display=x.textContent.toLowerCase().includes(aq.value.toLowerCase())?'':'none');acnt()}
+function acnt(){const T=document.querySelectorAll('.ar'),A=document.querySelectorAll('.ar.ab').length;T.forEach(x=>x.querySelector('.pl').textContent=x.classList.contains('ab')?'Absent':'Present');cP.textContent='Present '+(T.length-A);cA.textContent='Absent '+A;sv.textContent='Save attendance · '+A+' absent'}
+function tgl(el){el.classList.toggle('ab');acnt()}
+function markAll(v){document.querySelectorAll('.ar').forEach(x=>{if(x.style.display!='none')x.classList.toggle('ab',!!v)});acnt()}
+async function saveAtt(id){const s=DB.Sessions.find(x=>x.ID==id),rows=[...document.querySelectorAll('.ar')],ab=rows.filter(x=>x.classList.contains('ab')).map(x=>x.dataset.r),
+ rs=ab.map(x=>({ID:uid(),SessionID:id,RollNo:x,Status:'A'}));sv.disabled=true;
+ s.Roster=rows.map(x=>x.dataset.r).join(',');s.Covered=$('#cov').value.trim();s.MarkedBy=ROLE=='Faculty'?FNAME:'Admin ('+USER+')';s.MarkedOn=new Date().toLocaleString('en-GB');
+ DB.Attendance=DB.Attendance.filter(a=>a.SessionID!=id).concat(rs);AC=null;
+ await call('replace',{sheet:'Attendance',field:'SessionID',value:id,rows:rs});await call('update',{sheet:'Sessions',rows:[s]});go(cur);savedView(s,ab)}
+function savedView(s,ab){const nm=ab.map(x=>{const t=stu(x)||{};return t.Name+' ('+x+')'}),tot=sp(s.Roster).length;
+ window.CPT=s.Topic+' – '+s.Date+'\nPresent: '+(tot-ab.length)+' / '+tot+'\nAbsent ('+ab.length+'):\n'+(nm.map((x,i)=>(i+1)+'. '+x).join('\n')||'Nil');
+ modal(`<div style="text-align:center"><div style="font-size:48px">✅</div><h3 style="margin:2px 0">Attendance saved</h3><p style="color:var(--mu);margin:0">${esc(s.Topic)} · ${esc(s.Date)}</p><div class=as style="justify-content:center"><span class="chip ok">Present ${tot-ab.length}</span><span class="chip bad">Absent ${ab.length}</span></div></div>
+ <div style="max-height:34vh;overflow:auto;margin-top:8px">${nm.map(x=>`<div class=nt>${esc(x)}</div>`).join('')||'<p style="text-align:center;color:var(--mu)">No absentees 🎉</p>'}</div>
+ <div class=bar style="margin-top:14px"><button onclick="copyAb()">📋 Copy absentee list</button><button class=p onclick="closeM()">Done</button></div>`)}
+function copyAb(){navigator.clipboard?navigator.clipboard.writeText(window.CPT).then(()=>toast('Absentee list copied'),()=>toast('Copy failed')):toast('Copy not supported')}
 /* analysis */
 const med=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):0};
 const f2=x=>x==null?'–':(+x).toFixed(2);
@@ -195,7 +239,7 @@ inS=(r,f)=>{const t=stu(r);return !t||flt(t,f)};
 const offers=r=>DB.Placed.filter(p=>p.RollNo==r).sort((a,b)=>String(a.Date).localeCompare(String(b.Date))),typ=n=>n<1?'Not placed':n>3?n+' offers':['','Single','Dual','Triple'][n],
 cnt=l=>{const o={};l.forEach(p=>o[p.RollNo]=(o[p.RollNo]||0)+1);return o},
 mix=l=>{const c=Object.values(cnt(l)),n=k=>c.filter(x=>k==4?x>=4:x==k).length;return`Single: ${n(1)}, Dual: ${n(2)}, Triple: ${n(3)}, 4+: ${n(4)}`};
-function st(s){const at=DB.Attendance.filter(a=>a.RollNo==s.RollNo),pr=at.filter(a=>a.Status=='P').length,ap=at.length?pr/at.length*100:null,
+function st(s){const X=ix(),rl=String(s.RollNo),at=[];DB.Sessions.forEach(q=>{const t=X.ro[q.ID];if(t&&t.has(rl))at.push({SessionID:q.ID,RollNo:s.RollNo,Status:X.ab[q.ID]&&X.ab[q.ID].has(rl)?'A':'P'})});const pr=at.filter(a=>a.Status=='P').length,ap=at.length?pr/at.length*100:null,
  as=DB.Assessments.filter(a=>a.RollNo==s.RollNo),av=as.length?as.reduce((t,a)=>t+num(a.Score)/(num(a.Max)||100)*100,0)/as.length:null,
  of=offers(s.RollNo),pl=of.slice().sort((a,b)=>num(b.Salary)-num(a.Salary))[0],cos=DB.Companies.filter(c=>!c.Batch||c.Batch==s.Batch),el=cos.filter(c=>ok(s,c)),why=[];
  if(s.Willing=='No')why.push('Not willing for placement');if(num(s.Arrear)>0)why.push('Arrear: '+s.Arrear);if(s.CGPA&&num(s.CGPA)<6.5)why.push('Low CGPA');
@@ -233,6 +277,7 @@ function s360(){$('#v').innerHTML=`<div class=bar><input id=sq list=rl2 placehol
  <div class=card><b>Placement offers</b><div class=tw><table><tr><th>Offer</th><th>Company</th><th>Salary (LPA)</th><th>Date</th></tr>${a.of.map((x,i)=>`<tr><td>${i+1}</td><td>${x.Company}</td><td>${x.Salary}</td><td>${x.Date}</td></tr>`).join('')||'<tr><td colspan=4>No offers yet</td></tr>'}</table></div></div>
  <div class=card><b>Company eligibility (by CGPA &amp; arrear cut-off)</b><div class=tw><table><tr><th>Company</th><th>Visit date</th><th>Min CGPA</th><th>Max arrear</th><th>Status</th></tr>${a.cos.map(c=>`<tr><td>${c.Company}</td><td>${c.VisitDate}</td><td>${c.MinCGPA||0}</td><td>${cap(c)}</td><td><span class="tag ${ok(s,c)?'ok':'bad'}">${ok(s,c)?'Eligible':'Not eligible'}</span></td></tr>`).join('')}</table></div></div>
  <div class=card><b>Assessments</b><div class=tw><table><tr><th>Test</th><th>Date</th><th>Score</th></tr>${a.as.map(x=>`<tr><td>${x.Test}</td><td>${x.Date}</td><td>${x.Score}/${x.Max}</td></tr>`).join('')}</table></div></div>
+ <div class=card><b>Mentor notes</b>${noteHtml(s.RollNo)}</div>
  <div class=card><b>Session attendance</b><div class=tw><table><tr><th>Session</th><th>Date</th><th>Faculty</th><th>Status</th></tr>${a.at.map(x=>{const q=DB.Sessions.find(z=>z.ID==x.SessionID)||{};return`<tr><td>${q.Topic}</td><td>${q.Date}</td><td>${q.Faculty}</td><td><span class="tag ${x.Status=='P'?'ok':'bad'}">${x.Status=='P'?'Present':'Absent'}</span></td></tr>`}).join('')}</table></div></div>
  <button class=p onclick='ex("pdf",R.s360(${JSON.stringify(s.RollNo)}))'>PDF</button> <button onclick='ex("doc",R.s360(${JSON.stringify(s.RollNo)}))'>Word</button> <button onclick='ex("xls",R.s360(${JSON.stringify(s.RollNo)}))'>Excel</button>`};
  if(PRE){sq.value=PRE;PRE='';sq.onchange()}}
@@ -249,17 +294,22 @@ async function saveMM(){if(!MM.m)return toast('Select a mentor first');const row
  if(rows.length)await call('update',{sheet:'Students',rows});toast(rows.length+' student(s) updated');mmap()}
 /* ---- faculty (mentor) pages ---- */
 const MR=()=>getR('mentee',{b:'',s:'',m:FNAME,sc:'all',nw:true,ar:true,pl:false,c:''});
-function fdash(){const L=DB.Students.filter(s=>s.Mentor==FNAME),G=grp(L),SS=DB.Sessions.filter(s=>s.Faculty==FNAME),pe=SS.filter(s=>!DB.Attendance.some(a=>a.SessionID==s.ID)),rk=L.map(s=>[s,st(s)]).filter(x=>!x[1].pl&&x[1].why.length);
- const K=[['My mentees',G.n],['Mentees placed',G.ps],['Placement %',G.pct.toFixed(1)+'%'],['Total offers',G.off],['Avg attendance %',f2(G.att)],['My sessions',SS.length],['Attendance pending',pe.length],['Mentees needing attention',rk.length]];
+const noteHtml=r=>{const L=(DB.Remarks||[]).filter(x=>x.RollNo==r).reverse();return`<div>${L.map(x=>`<div class=nt><div><small>${esc(x.Date)} · ${esc(x.Mentor)}</small><p>${esc(x.Note)}</p></div>${ROLE=='Admin'||x.Mentor==FNAME?`<button class=d onclick="delNote('${x.ID}','${esc(r)}')">🗑</button>`:''}</div>`).join('')||'<p style="color:var(--mu)">No notes yet.</p>'}</div><div class=bar><input id=rn placeholder="Add a counselling note / remark…"><button class=p onclick="addNote('${esc(r)}')">Add note</button></div>`};
+async function addNote(r){const v=$('#rn').value.trim();if(!v)return;const d={ID:uid(),RollNo:r,Mentor:ROLE=='Faculty'?FNAME:'Admin',Date:new Date().toLocaleDateString('en-GB'),Note:v};DB.Remarks.push(d);await call('add',{sheet:'Remarks',rows:[d]});PRE=r;s360()}
+async function delNote(id,r){if(!confirm('Delete this note?'))return;DB.Remarks=DB.Remarks.filter(x=>x.ID!=id);await call('delete',{sheet:'Remarks',ids:[id]});PRE=r;s360()}
+function fdash(){const L=DB.Students.filter(s=>s.Mentor==FNAME),G=grp(L),SS=DB.Sessions.filter(s=>s.Faculty==FNAME),td=new Date().toLocaleDateString('en-CA'),pe=SS.filter(s=>!taken(s)).sort((a,b)=>String(a.Date).localeCompare(String(b.Date))),rk=L.map(s=>[s,st(s)]).filter(x=>!x[1].pl&&x[1].why.length),
+ rs=new Set(L.map(s=>String(s.RollNo))),ra=DB.Attendance.filter(a=>a.Status=='A'&&rs.has(String(a.RollNo))).map(a=>({a,q:DB.Sessions.find(z=>z.ID==a.SessionID)||{}})).sort((x,y)=>String(y.q.Date).localeCompare(String(x.q.Date))).slice(0,10);
+ const K=[['My mentees',G.n],['Mentees placed',G.ps],['Placement %',G.pct.toFixed(1)+'%'],['Total offers',G.off],['Avg attendance %',f2(G.att)],['My sessions',SS.length],['Attendance pending',pe.length],['Need attention',rk.length]];
  $('#v').innerHTML=`<div class=k>${K.map(k=>`<div class="card kp"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('')}</div>
- <div class=card><b>Sessions waiting for attendance</b><div class=tw style="margin-top:8px"><table><tr><th>Date</th><th>Topic</th><th>Batch</th><th>Section</th><th>Students</th><th></th></tr>${pe.map(s=>`<tr><td>${s.Date}</td><td>${s.Topic}</td><td>${s.Batch||'All'}</td><td>${s.Section||'All'}</td><td>${roster(s).length}</td><td><button class=p onclick="attend('${s.ID}')">Take attendance</button></td></tr>`).join('')||'<tr><td colspan=6>Nothing pending 🎉</td></tr>'}</table></div></div>
- <div class=card><b>Mentees needing attention</b><div class=tw style="margin-top:8px"><table><tr><th>Roll No</th><th>Name</th><th>Sec</th><th>Reasons</th></tr>${rk.map(x=>`<tr><td>${x[0].RollNo}</td><td>${x[0].Name}</td><td>${x[0].Section}</td><td>${x[1].why.map(w=>`<span class="tag wn">${w}</span>`).join(' ')}</td></tr>`).join('')||'<tr><td colspan=4>None</td></tr>'}</table></div></div>`}
-function fses(){const SS=DB.Sessions.filter(s=>s.Faculty==FNAME).sort((a,b)=>String(b.Date).localeCompare(String(a.Date)));
- $('#v').innerHTML=`<div class=card><b>My training sessions</b><p style="color:var(--mu);margin:4px 0 10px">Sessions assigned to you by the admin. Open a session to see the mapped students, note the topics covered, and take or edit attendance.</p><div class=tw><table><tr><th>Date</th><th>Topic</th><th>Batch</th><th>Section</th><th>Students</th><th>Present</th><th>Absent</th><th>Topics covered</th><th>Status</th><th></th></tr>${SS.map(s=>{const a=DB.Attendance.filter(x=>x.SessionID==s.ID),p=a.filter(x=>x.Status=='P').length;return`<tr><td>${s.Date}</td><td>${s.Topic}</td><td>${s.Batch||'All'}</td><td>${s.Section||'All'}</td><td>${roster(s).length}</td><td>${p}</td><td>${a.length-p}</td><td title="${esc(s.Covered)}">${esc(s.Covered)||'–'}</td><td><span class="tag ${a.length?'ok':'wn'}">${a.length?'Taken':'Pending'}</span></td><td><button class=p onclick="attend('${s.ID}')">${a.length?'Edit':'Take'} attendance</button></td></tr>`}).join('')||'<tr><td colspan=10>No sessions assigned to you yet.</td></tr>'}</table></div></div>`}
+ <div class=card><b>Sessions waiting for attendance</b><div class=tw style="margin-top:8px"><table class=stack><tr><th>Date</th><th>Topic</th><th>Batch</th><th>Section</th><th></th></tr>${pe.map(s=>`<tr><td data-label="Date">${s.Date}${s.Date==td?' <span class="tag ok">Today</span>':''}</td><td data-label="Topic">${esc(s.Topic)}</td><td data-label="Batch">${esc(s.Batch)||'All'}</td><td data-label="Section">${esc(s.Section)||'All'}</td><td><button class=p onclick="attend('${s.ID}')">Take attendance</button></td></tr>`).join('')||'<tr><td colspan=5>Nothing pending 🎉</td></tr>'}</table></div></div>
+ <div class=g2><div class=card><b>Recent absences of my mentees</b><div class=tw style="margin-top:8px"><table class=stack><tr><th>Student</th><th>Session</th><th>Date</th></tr>${ra.map(x=>{const t=stu(x.a.RollNo)||{};return`<tr><td data-label="Student">${esc(t.Name)}</td><td data-label="Session">${esc(x.q.Topic)}</td><td data-label="Date">${esc(x.q.Date)}</td></tr>`}).join('')||'<tr><td colspan=3>No absences recorded</td></tr>'}</table></div></div>
+ <div class=card><b>Mentees needing attention</b><div class=tw style="margin-top:8px"><table class=stack><tr><th>Student</th><th>Reasons</th></tr>${rk.slice(0,15).map(x=>`<tr><td data-label="Student">${esc(x[0].Name)} (${esc(x[0].RollNo)})</td><td data-label="Reasons">${x[1].why.map(w=>`<span class="tag wn">${w}</span>`).join(' ')}</td></tr>`).join('')||'<tr><td colspan=2>None</td></tr>'}</table></div></div></div>`}
+function fses(){const td=new Date().toLocaleDateString('en-CA'),SS=DB.Sessions.filter(s=>s.Faculty==FNAME).sort((a,b)=>String(b.Date).localeCompare(String(a.Date)));
+ $('#v').innerHTML=`<div class=card><b>My training sessions</b><p style="color:var(--mu);margin:4px 0 10px">Open a session to note the topics covered and mark absentees. Everyone you don't mark is recorded as present.</p><div class=tw><table class=stack><tr><th>Date</th><th>Topic</th><th>Batch</th><th>Section</th><th>Students</th><th>Present</th><th>Absent</th><th>Topics covered</th><th>Status</th><th></th></tr>${SS.map(s=>{const x=sAtt(s),tk=taken(s);return`<tr><td data-label="Date">${s.Date}${s.Date==td?' <span class="tag ok">Today</span>':''}</td><td data-label="Topic">${esc(s.Topic)}</td><td data-label="Batch">${esc(s.Batch)||'All'}</td><td data-label="Section">${esc(s.Section)||'All'}</td><td data-label="Students">${tk?x.tot:roster(s).length}</td><td data-label="Present">${tk?x.tot-x.abs:'–'}</td><td data-label="Absent">${tk?x.abs:'–'}</td><td data-label="Topics" title="${esc(s.Covered)}">${esc(s.Covered)||'–'}</td><td data-label="Status"><span class="tag ${tk?'ok':'wn'}">${tk?'Taken':'Pending'}</span></td><td><button class=p onclick="attend('${s.ID}')">${tk?'Edit':'Take'} attendance</button></td></tr>`}).join('')||'<tr><td colspan=10>No sessions assigned to you yet.</td></tr>'}</table></div></div>`}
 function ment(){const L=DB.Students.filter(s=>s.Mentor==FNAME),rs=new Set(L.map(s=>s.RollNo));
  $('#v').innerHTML=`<div class=bar><b>My mentees (${L.length})</b><span class=sp></span><button class=p onclick="ex('pdf',MR())">⬇ PDF</button><button onclick="ex('doc',MR())">⬇ Word</button><button onclick="ex('xls',MR())">⬇ Excel</button></div>
- <div class=card><div class=tw><table><tr><th>Roll No</th><th>Name</th><th>Batch</th><th>Sec</th><th>CGPA</th><th>Arrear</th><th>Att %</th><th>Absent</th><th>Assess %</th><th>Placement</th><th>Risk flags</th><th></th></tr>${L.map(s=>{const a=st(s);return`<tr><td>${s.RollNo}</td><td>${s.Name}</td><td>${s.Batch}</td><td>${s.Section}</td><td>${s.CGPA||'–'}</td><td>${s.Arrear||0}</td><td>${f2(a.ap)}</td><td>${a.at.length-a.pr}</td><td>${f2(a.av)}</td><td>${a.of.length?a.of.map(x=>x.Company+' ('+x.Salary+' LPA)').join(', '):'<span class="tag wn">Not placed</span>'}</td><td>${a.of.length?'':a.why.map(w=>`<span class="tag wn">${w}</span>`).join(' ')}</td><td><button onclick="PRE='${s.RollNo}';go('s360')">360°</button></td></tr>`}).join('')||'<tr><td colspan=12>No mentees assigned to you yet.</td></tr>'}</table></div></div>
- <div class=card><b>Assessment scores</b><div class=tw style="margin-top:8px"><table><tr><th>Roll No</th><th>Name</th><th>Test</th><th>Date</th><th>Score</th><th>%</th></tr>${DB.Assessments.filter(x=>rs.has(x.RollNo)).map(x=>{const t=stu(x.RollNo)||{};return`<tr><td>${x.RollNo}</td><td>${t.Name||''}</td><td>${x.Test}</td><td>${x.Date}</td><td>${x.Score}/${x.Max}</td><td>${f2(num(x.Score)/(num(x.Max)||100)*100)}</td></tr>`}).join('')||'<tr><td colspan=6>No assessment records</td></tr>'}</table></div></div>`}
+ <div class=card><div class=tw><table class=stack><tr><th>Roll No</th><th>Name</th><th>Batch</th><th>Sec</th><th>CGPA</th><th>Arrear</th><th>Att %</th><th>Absent</th><th>Assess %</th><th>Placement</th><th>Risk flags</th><th></th></tr>${L.map(s=>{const a=st(s);return`<tr><td data-label="Roll No">${s.RollNo}</td><td data-label="Name">${s.Name}</td><td data-label="Batch">${s.Batch}</td><td data-label="Sec">${s.Section}</td><td data-label="CGPA">${s.CGPA||'–'}</td><td data-label="Arrear">${s.Arrear||0}</td><td data-label="Att %">${f2(a.ap)}</td><td data-label="Absent">${a.at.length-a.pr}</td><td data-label="Assess %">${f2(a.av)}</td><td data-label="Placement">${a.of.length?a.of.map(x=>x.Company+' ('+x.Salary+' LPA)').join(', '):'<span class="tag wn">Not placed</span>'}</td><td data-label="Risk">${a.of.length?'':a.why.map(w=>`<span class="tag wn">${w}</span>`).join(' ')}</td><td><button onclick="PRE='${s.RollNo}';go('s360')">360° &amp; notes</button></td></tr>`}).join('')||'<tr><td colspan=12>No mentees assigned to you yet.</td></tr>'}</table></div></div>
+ <div class=card><b>Assessment scores</b><div class=tw style="margin-top:8px"><table class=stack><tr><th>Roll No</th><th>Name</th><th>Test</th><th>Date</th><th>Score</th><th>%</th></tr>${DB.Assessments.filter(x=>rs.has(x.RollNo)).map(x=>{const t=stu(x.RollNo)||{};return`<tr><td data-label="Roll No">${x.RollNo}</td><td data-label="Name">${t.Name||''}</td><td data-label="Test">${x.Test}</td><td data-label="Date">${x.Date}</td><td data-label="Score">${x.Score}/${x.Max}</td><td data-label="%">${f2(num(x.Score)/(num(x.Max)||100)*100)}</td></tr>`}).join('')||'<tr><td colspan=6>No assessment records</td></tr>'}</table></div></div>`}
 /* reports */
 let F={b:'',s:'',nw:true,ar:true,c:'',pl:false,sc:'all',m:''},RID='place';
 const R={
@@ -271,7 +321,7 @@ nonp:f=>{const L=DB.Students.filter(s=>flt(s,f)&&!DB.Placed.some(p=>p.RollNo==s.
 abs:f=>{const rows=[];DB.Students.filter(s=>flt(s,f)).forEach(s=>{const a=DB.Attendance.filter(x=>x.RollNo==s.RollNo&&x.Status=='A');if(a.length)rows.push([0,s.RollNo,s.Name,s.Section,s.Mentor||'–',a.length,a.map(x=>(DB.Sessions.find(q=>q.ID==x.SessionID)||{}).Topic).join(', ')])});rows.forEach((r,i)=>r[0]=i+1);
  return{t:'Training Absentees List',s:[`Students with at least one absence: ${rows.length}`],h:['S.No','Roll No','Name','Sec','Mentor','Absent','Sessions missed'],r:rows}},
 att:f=>{const L=DB.Students.filter(s=>flt(s,f));return{t:'Training Attendance Report',s:['Overall student-wise attendance across all sessions'],h:['S.No','Roll No','Name','Sec','Sessions','Present','Absent','%'],r:L.map((s,i)=>{const a=st(s);return[i+1,s.RollNo,s.Name,s.Section,a.at.length,a.pr,a.at.length-a.pr,f2(a.ap)]})}},
-train:f=>{const L=DB.Sessions.filter(s=>flt(s,f));return{t:'Training Session Report',s:[`Sessions conducted: ${L.length}`],h:['S.No','Date','Topic','Faculty','Batch','Total','Present','Absent','%'],r:L.map((s,i)=>{const a=DB.Attendance.filter(x=>x.SessionID==s.ID&&inS(x.RollNo,f)),p=a.filter(x=>x.Status=='P').length;return[i+1,s.Date,s.Topic,s.Faculty,s.Batch,a.length,p,a.length-p,f2(a.length?p/a.length*100:null)]})}},
+train:f=>{const L=DB.Sessions.filter(s=>flt(s,f));return{t:'Training Session Report',s:[`Sessions conducted: ${L.length}`],h:['S.No','Date','Topic','Faculty','Batch','Total','Present','Absent','%'],r:L.map((s,i)=>{const x=sAtt(s,f);return[i+1,s.Date,s.Topic,s.Faculty,s.Batch,x.tot,x.tot-x.abs,x.abs,f2(x.tot?(x.tot-x.abs)/x.tot*100:null)]})}},
 asm:f=>{const L=DB.Students.filter(s=>flt(s,f));return{t:'Training Assessment Report',s:['Average assessment percentage per student'],h:['S.No','Roll No','Name','Sec','CGPA','Tests','Avg %'],r:L.map((s,i)=>{const a=st(s);return[i+1,s.RollNo,s.Name,s.Section,s.CGPA||'',a.as.length,f2(a.av)]})}},
 miss:f=>{const L=DB.Students.filter(s=>flt(s,f)&&!DB.Placed.some(p=>p.RollNo==s.RollNo));return{t:'Placement Miss Analysis',s:['Reasons derived from CGPA, arrears, willingness, training attendance and assessments'],h:['S.No','Roll No','Name','CGPA','Att %','Assess %','Eligible/Drives','Reasons'],r:L.map((s,i)=>{const a=st(s);return[i+1,s.RollNo,s.Name,s.CGPA||'',f2(a.ap),f2(a.av),a.el.length+'/'+a.cos.length,a.why.join('; ')||'None identified']})}},
 elig:f=>{const c=cmp(f);if(!c)return nc();
@@ -285,7 +335,7 @@ cvs:f=>{const S=DB.Students.filter(s=>flt(s,f));return{t:'Company-wise Drive Sum
 band:f=>{const P=DB.Placed.filter(p=>flt(p,f)),B=[['Below 3.5',0,3.5],['3.5 to 5',3.5,5],['5 to 8',5,8],['8 to 12',8,12],['12 and above',12,1e9]];return{t:'Salary Band Analysis',s:[`Total offers: ${P.length}`],h:['Salary band (LPA)','Offers','Share %','Companies'],r:B.map(([l,a,b])=>{const L=P.filter(p=>num(p.Salary)>=a&&num(p.Salary)<b);return[l,L.length,P.length?(L.length/P.length*100).toFixed(1):'0',[...new Set(L.map(p=>p.Company))].join(', ')]})}},
 trend:f=>{const m={};DB.Placed.filter(p=>flt(p,f)&&p.Date).forEach(p=>{const k=String(p.Date).slice(0,7),o=m[k]=m[k]||{l:p.Month+' '+p.Year,n:0,st:new Set(),sal:[]};o.n++;o.st.add(p.RollNo);o.sal.push(num(p.Salary))});return{t:'Month-wise Placement Trend',s:['Offers recorded in each month'],h:['Month','Offers','Students','Avg LPA','Highest LPA'],r:Object.keys(m).sort().map(k=>{const o=m[k];return[o.l,o.n,o.st.size,f2(o.sal.reduce((a,b)=>a+b,0)/o.n),Math.max(...o.sal)]})}},
 cgpa:f=>{const S=DB.Students.filter(s=>flt(s,f)),B=[['Below 6.0',0,6],['6.0 to 6.99',6,7],['7.0 to 7.99',7,8],['8.0 to 8.99',8,9],['9.0 and above',9,11]];return{t:'CGPA Range vs Placement Analysis',s:[`Students: ${S.length}`],h:['CGPA range','Students','Placed','Placed %','Avg Att %','Avg Assess %'],r:B.map(([l,a,b])=>{const L=S.filter(s=>num(s.CGPA)>=a&&num(s.CGPA)<b),A=L.map(x=>st(x)),pl=L.filter(s=>offers(s.RollNo).length).length,av=k=>{const v=A.map(x=>x[k]).filter(x=>x!=null);return v.length?f2(v.reduce((p,q)=>p+q,0)/v.length):'–'};return[l,L.length,pl,L.length?(pl/L.length*100).toFixed(1):'0',av('ap'),av('av')]})}},
-fac:f=>{const rows=DB.Faculty.map((fa,i)=>{const SS=DB.Sessions.filter(s=>s.Faculty==fa.Name&&flt(s,f)),a=DB.Attendance.filter(x=>SS.some(s=>s.ID==x.SessionID)&&inS(x.RollNo,f)),p=a.filter(x=>x.Status=='P').length;return[i+1,fa.Name,SS.length,a.length,p,a.length?(p/a.length*100).toFixed(1):'–']});return{t:'Faculty-wise Training Report',s:['Sessions handled and student attendance for each faculty'],h:['S.No','Faculty','Sessions','Marked','Present','Attendance %'],r:rows}},
+fac:f=>{const rows=DB.Faculty.map((fa,i)=>{const SS=DB.Sessions.filter(s=>s.Faculty==fa.Name&&flt(s,f)),A=SS.map(s=>sAtt(s,f)),t=A.reduce((a,x)=>a+x.tot,0),ab=A.reduce((a,x)=>a+x.abs,0);return[i+1,fa.Name,DB.Students.filter(s=>s.Mentor==fa.Name).length,SS.length,t,t-ab,t?((t-ab)/t*100).toFixed(1):'–']});return{t:'Faculty-wise Training Report',s:['Sessions handled, mentees and student attendance for each faculty'],h:['S.No','Faculty','Mentees','Sessions','Marked','Present','Attendance %'],r:rows}},
 low:f=>{const L=DB.Students.filter(s=>flt(s,f)).map(s=>[s,st(s)]).filter(x=>x[1].ap!=null&&x[1].ap<75).sort((a,b)=>a[1].ap-b[1].ap);return{t:'Low Training Attendance List (below 75%)',s:[`Students: ${L.length}`],h:['S.No','Roll No','Name','Sec','Mentor','Present','Total','Attendance %'],r:L.map((x,i)=>[i+1,x[0].RollNo,x[0].Name,x[0].Section,x[0].Mentor||'–',x[1].pr,x[1].at.length,f2(x[1].ap)])}},
 rank:f=>{const L=DB.Students.filter(s=>flt(s,f)).map(s=>{const a=st(s);return[s,a,(a.av||0)*.4+(a.ap||0)*.3+num(s.CGPA)*10*.3]}).sort((x,y)=>y[2]-x[2]);return{t:'Student Performance Ranking (360°)',s:['Score = 40% assessment average + 30% training attendance + 30% CGPA (scaled to 100)'],h:['Rank','Roll No','Name','Sec','CGPA','Att %','Assess %','Offers','Score'],r:L.map((x,i)=>[i+1,x[0].RollNo,x[0].Name,x[0].Section,x[0].CGPA||'',f2(x[1].ap),f2(x[1].av),x[1].of.length,x[2].toFixed(1)])}},
 nwar:f=>{const L=DB.Students.filter(s=>flt(s,f)&&(s.Willing=='No'||num(s.Arrear)>0));return{t:'Not Willing & Arrear Students',s:[`Not willing: ${L.filter(s=>s.Willing=='No').length}   |   With arrear: ${L.filter(s=>num(s.Arrear)>0).length}`],h:['S.No','Roll No','Name','Batch','Sec','CGPA','Arrear','Not Willing'],r:L.map((s,i)=>[i+1,s.RollNo,s.Name,s.Batch,s.Section,s.CGPA||'',s.Arrear||0,s.Willing=='No'?'Yes':'No'])}},
@@ -307,8 +357,8 @@ mentee:f=>{const L=DB.Students.filter(s=>flt(s,f)&&s.Mentor).sort((a,b)=>a.Mento
  r:L.map((s,i)=>{const a=st(s);return[i+1,s.Mentor,s.RollNo,s.Name,s.Batch,s.Section,s.CGPA||'',s.Arrear||0,f2(a.ap),f2(a.av),a.of.length?a.of.map(x=>x.Company+' ('+x.Salary+' LPA)').join(', '):'Not placed',a.of.length?typ(a.of.length):a.why.join('; ')||'Eligible']})}},
 unm:f=>{const L=DB.Students.filter(s=>flt(s,f)&&!s.Mentor);return{t:'Students Without Mentor',s:[`Total: ${L.length}`],h:['S.No','Roll No','Name','Batch','Sec','CGPA'],r:L.map((s,i)=>[i+1,s.RollNo,s.Name,s.Batch,s.Section,s.CGPA||''])}},
 scov:f=>{const L=DB.Sessions.filter(s=>flt(s,f)).sort((a,b)=>String(a.Date).localeCompare(String(b.Date)));return{t:'Session Topics & Attendance Status',s:[`Sessions: ${L.length}`],h:['S.No','Date','Topic','Faculty','Mapped','Present','Absent','Topics covered','Marked by'],
- r:L.map((s,i)=>{const a=DB.Attendance.filter(x=>x.SessionID==s.ID),p=a.filter(x=>x.Status=='P').length;return[i+1,s.Date,s.Topic,s.Faculty,roster(s).length,p,a.length-p,s.Covered||'–',a.length?(s.MarkedBy||'')+' '+(s.MarkedOn||''):'Pending']})}},
-s360:r=>{const s=stu(r),a=st(s);return{t:'Student 360° Report – '+s.Name,s:[`Roll No ${s.RollNo} | Batch ${s.Batch} | Sec ${s.Section} | CGPA ${s.CGPA||'–'} | Arrear ${s.Arrear||0} | Willing: ${s.Willing} | Mentor: ${s.Mentor||'–'}`],h:['Item','Detail'],r:[['Placement',a.of.length?typ(a.of.length)+': '+a.of.map(x=>x.Company+' – '+x.Salary+' LPA ('+x.Month+' '+x.Year+')').join('; '):'Not placed'],['Training attendance',f2(a.ap)+'% ('+a.pr+'/'+a.at.length+')'],['Assessment average',f2(a.av)+'%'],...a.as.map(x=>['Test: '+x.Test,x.Score+'/'+x.Max]),['Eligible companies',a.el.map(c=>c.Company+' (min CGPA '+(c.MinCGPA||0)+')').join(', ')||'None'],['Drives for batch',a.cos.length],['Risk flags',a.why.join('; ')||'None']]}}};
+ r:L.map((s,i)=>{const x=sAtt(s);return[i+1,s.Date,s.Topic,s.Faculty,x.tot||roster(s).length,x.tot-x.abs,x.abs,s.Covered||'–',taken(s)?(s.MarkedBy||'')+' '+(s.MarkedOn||''):'Pending']})}},
+s360:r=>{const s=stu(r),a=st(s);return{t:'Student 360° Report – '+s.Name,s:[`Roll No ${s.RollNo} | Batch ${s.Batch} | Sec ${s.Section} | CGPA ${s.CGPA||'–'} | Arrear ${s.Arrear||0} | Willing: ${s.Willing} | Mentor: ${s.Mentor||'–'}`],h:['Item','Detail'],r:[['Placement',a.of.length?typ(a.of.length)+': '+a.of.map(x=>x.Company+' – '+x.Salary+' LPA ('+x.Month+' '+x.Year+')').join('; '):'Not placed'],['Training attendance',f2(a.ap)+'% ('+a.pr+'/'+a.at.length+')'],['Assessment average',f2(a.av)+'%'],...a.as.map(x=>['Test: '+x.Test,x.Score+'/'+x.Max]),['Eligible companies',a.el.map(c=>c.Company+' (min CGPA '+(c.MinCGPA||0)+')').join(', ')||'None'],['Drives for batch',a.cos.length],['Risk flags',a.why.join('; ')||'None'],['Mentor notes',(DB.Remarks||[]).filter(x=>x.RollNo==s.RollNo).map(x=>x.Date+': '+x.Note).join(' | ')||'None']]}}};
 const cmp=f=>DB.Companies.find(x=>x.ID==f.c)||DB.Companies[0],nc=()=>({t:'Company Eligibility',s:['Add a company first.'],h:['Info'],r:[]});
 const RN={mwa:'Mentor-wise Analysis',mabs:'Mentor-wise Absentees',mentee:'Mentee Details',unm:'Without Mentor',scov:'Session Topics & Status',cvs:'Company Drive Summary',band:'Salary Bands',trend:'Monthly Trend',cgpa:'CGPA Analysis',rank:'Performance Ranking',low:'Low Attendance',sabs:'Session Absentees',test:'Test-wise Assessment',fac:'Faculty Report',nwar:'Not Willing & Arrear',bsw:'Batch & Section Analysis',multi:'Dual / Triple Offers',elig:'Company Eligible List',inel:'Not Eligible (CGPA)',cmat:'Eligibility Summary',place:'Placement Record',nonp:'Non-Placed',abs:'Absentees',att:'Attendance',train:'Training Sessions',asm:'Assessments',miss:'Miss Analysis'};
 const mt=(v,f,x)=>!f||sp(v).includes(String(f))||(x.Topic!==undefined&&!sp(v).length);
@@ -331,9 +381,13 @@ function ex(t,x){x=x||getR(RID,F);const name=x.t.replace(/\W+/g,'_'),H='ECE Depa
  const mso=isD?'<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->':'<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Report</x:Name><x:WorksheetOptions><x:FitToPage/><x:Print><x:FitHeight>0</x:FitHeight><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex></x:Print></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->';
  const h=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">${mso}<style>${css}</style></head><body><div class="Sec1"><h2>${H}</h2><h3>${x.t}</h3>${x.s.map(l=>`<p style="font-family:'Times New Roman'">${l}</p>`).join('')}<table><tr>${x.h.map(c=>`<th>${c}</th>`).join('')}</tr>${x.r.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table><p style="font-family:'Times New Roman'">Generated on ${dt}</p></div></body></html>`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:t=='doc'?'application/msword':'application/vnd.ms-excel'}));a.download=name+(t=='doc'?'.doc':'.xls');a.click()}
-function go(k){cur=k;$('#sb').classList.remove('o');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$('#ttl').textContent=([...NAV,...NAVF].find(n=>n[0]==k)||[])[1];
+function go(k){cur=k;AC=null;closeDr();scrollTo(0,0);document.querySelectorAll('#nav button,#bn button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$('#ttl').textContent=([...NAV,...NAVF].find(n=>n[0]==k)||[])[1];
  k=='dash'?dash():k=='fdash'?fdash():k=='fses'?fses():k=='ment'?ment():k=='mmap'?mmap():k=='s360'?s360():k=='rep'?rep():tbl(k)}
-function renderNav(){$('#nav').innerHTML=(ROLE=='Faculty'?NAVF:NAV.filter(n=>(n[0]!='Users'&&n[0]!='mmap')||ROLE=='Admin')).map(n=>`<button data-k="${n[0]}" onclick="go('${n[0]}')">${n[1]}</button>`).join('')}
+const openDr=()=>{$('#sb').classList.add('o');$('#bk').classList.add('o')},closeDr=()=>{$('#sb').classList.remove('o');$('#bk').classList.remove('o')};
+function renderNav(){const N=ROLE=='Faculty'?NAVF:NAV.filter(n=>(n[0]!='Users'&&n[0]!='mmap')||ROLE=='Admin');
+ $('#nav').innerHTML=N.map(n=>`<button data-k="${n[0]}" onclick="go('${n[0]}')">${n[1]}</button>`).join('');
+ const BL={dash:'Home',Students:'Students',Sessions:'Sessions',rep:'Reports',fdash:'Home',fses:'Sessions',ment:'Mentees',s360:'360°'},B=N.filter(n=>BL[n[0]]);
+ $('#bn').innerHTML=B.map(n=>`<button data-k="${n[0]}" onclick="go('${n[0]}')"><i>${n[1].split(' ')[0]}</i>${BL[n[0]]}</button>`).join('')+(ROLE=='Faculty'?'':'<button onclick="openDr()"><i>☰</i>More</button>')}
 async function doLogin(e){e.preventDefault();let r;lb.classList.add('ld');lb.disabled=true;le.textContent='';const u=lu.value.trim(),p=lp.value;
  if(CFG.url){try{r=await(await fetch(CFG.url,{method:'POST',body:JSON.stringify({a:'login',u,p})})).json()}catch(x){r={err:'Cannot reach the backend. Check the Web App URL and deployment access.'}}}
  else{const m=DB.Users.find(x=>x.Username==u&&x.Password==p),fa=DB.Faculty.find(x=>x.ID==u&&x.Password&&String(x.Password)==p);r=m?{ok:1,token:'demo',role:m.Role}:fa?{ok:1,token:'demo',role:'Faculty',fname:fa.Name}:{err:'Invalid username or password'}}
@@ -356,7 +410,7 @@ function start(){hideLg();renderNav();cur=ROLE=='Faculty'?'fdash':'dash';$('#who
 function logout(){if(CFG.url&&TOK)call('logout');TOK=ROLE=USER=FNAME='';sessionStorage.clear();lp.value='';showLg()}
 function boot(){if(!CFG.url){DB=JSON.parse(localStorage.getItem('db')||'null');if(!DB){seed();localStorage.setItem('db',JSON.stringify(DB))}$('#lh').textContent='Demo mode (no backend URL set): admin / admin123, or faculty F01 / faculty123'}
  $('#lf').onsubmit=doLogin;$('#out').onclick=logout;TOK?start():showLg()}
-$('#hb').onclick=()=>$('#sb').classList.toggle('o');
+$('#hb').onclick=openDr;$('#bk').onclick=closeDr;addEventListener('keydown',e=>e.key=='Escape'&&closeM());
 $('#th').onclick=()=>{const t=document.body.dataset.theme=='dark'?'light':'dark';document.body.dataset.theme=t;localStorage.setItem('theme',t)};
 document.body.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 $('#md').onclick=e=>{if(e.target.id=='md')closeM()};
