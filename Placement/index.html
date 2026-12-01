@@ -106,7 +106,7 @@ const $=s=>document.querySelector(s),num=x=>+x||0,uid=()=>Date.now().toString(36
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const KEYS=['Users','Students','Companies','Placed','Faculty','Sessions','Attendance','Assessments','Remarks'];
 /* ===== BACKEND SETTING: paste only your Apps Script Web App URL ===== */
-const GAS_URL='https://script.google.com/macros/s/AKfycbxj4Tk0vJHtJWhObptXoftxwyClM7QiDS8ohu7FQuCDQSEiBqx6uSPK18m53FBIPxm5/exec';   // e.g. https://script.google.com/macros/s/AKfy.../exec
+const GAS_URL='https://script.google.com/macros/s/AKfycbyH-BnhonddeIma9_o-CAbOi9Y0NU7qKu85ohQXIOu2MdcgTYhknNuH4cbD9-9tvXsi/exec';   // e.g. https://script.google.com/macros/s/AKfy.../exec
 /* ===================================================================== */
 let DB={},cur='dash',TOK=sessionStorage.getItem('tok')||'',ROLE=sessionStorage.getItem('role')||'',USER=sessionStorage.getItem('user')||'',FNAME=sessionStorage.getItem('fname')||'',PRE='';
 const CFG=GAS_URL.startsWith('https://')?{url:GAS_URL}:{};   // no URL = demo mode
