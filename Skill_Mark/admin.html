@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkillMark – Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<script src="core.js"></script>
+<script>
+guard('admin');
+shell({
+  Home:     { i: '🏠', l: 'Home',     r: el => dash(el, false) },
+  Users:    { i: '🧑‍🏫', l: 'Faculty',  r: el => crud(el, 'Users', COLS.Users, userOpts) },
+  Students: { i: '🎓', l: 'Students', r: el => crud(el, 'Students', COLS.Students) },
+  ...dataTabs(false)
+});
+</script>
+</body></html>

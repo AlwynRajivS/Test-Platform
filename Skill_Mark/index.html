@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkillMark – Sign in</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="hero"></div>
+<div class="login card" id="box">
+  <h1>◆ SkillMark</h1>
+  <p style="color:var(--mute);margin-bottom:14px">Skill development mark entry</p>
+  <input id="e" type="email" placeholder="Mail ID" autocomplete="username">
+  <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="btn" id="go">Sign in</button>
+  <p id="err" style="color:var(--bad);margin-top:8px"></p>
+  <button class="ic" style="margin-top:10px" onclick="toggleTheme()">🌓 Theme</button>
+</div>
+<script src="core.js"></script>
+<script>
+function choose(u) {
+  if (u.role === 'faculty') return location = 'faculty.html';
+  $('#box').innerHTML = `<h2>Hi ${u.name}</h2><p style="color:var(--mute);margin:6px 0 14px">Enter as</p>
+  <button class="btn" onclick="location='${u.role}.html'">${u.role === 'admin' ? 'Admin' : 'Coordinator'}</button>
+  <button class="btn ghost" onclick="location='faculty.html'">Faculty</button>`;
+}
+function resetForm(u, old) {
+  $('#box').innerHTML = `<h2>Set your new password</h2><p style="color:var(--mute);margin:6px 0 10px">First login: replace the default password.</p>
+  <input id="n1" type="password" placeholder="New password (min 6)"><input id="n2" type="password" placeholder="Confirm password">
+  <button class="btn" id="sv">Save and continue</button><p id="err2" style="color:var(--bad);margin-top:8px"></p>`;
+  $('#sv').onclick = async () => {
+    if ($('#n1').value !== $('#n2').value) return $('#err2').textContent = 'Passwords do not match';
+    try {
+      const j = await api('changePassword', { oldPassword: old, newPassword: $('#n1').value });
+      localStorage.user = JSON.stringify(j.user); choose(j.user);
+    } catch (e) { $('#err2').textContent = e.message; }
+  };
+}
+$('#go').onclick = async () => {
+  $('#err').textContent = ''; $('#go').textContent = 'Signing in…';
+  try {
+    const j = await api('login', { email: $('#e').value, password: $('#p').value });
+    localStorage.token = j.token; localStorage.user = JSON.stringify(j.user);
+    j.user.mustChange ? resetForm(j.user, $('#p').value) : choose(j.user);
+  } catch (e) { $('#err').textContent = e.message; $('#go').textContent = 'Sign in'; }
+};
+$('#p').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+if (me() && localStorage.token && !me().mustChange) choose(me());
+</script>
+</body></html>
