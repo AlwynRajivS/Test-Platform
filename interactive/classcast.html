@@ -48,6 +48,7 @@ nav button.on{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;bo
 .sw input{width:22px;height:22px;accent-color:var(--a)}
 label.l{font-weight:700;display:block;margin:10px 0 6px}
 .muted{color:var(--mut)}
+#cv{width:100%;aspect-ratio:1000/625;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair;display:block}.col{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.col.on{box-shadow:0 0 0 3px var(--a)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;transition:transform .3s;z-index:60;max-width:90%;text-align:center}
 #toast.on{transform:translate(-50%,0)}
 #disp{position:fixed;inset:0;background:var(--bg);z-index:50;padding:32px;display:none;overflow:auto}
@@ -95,6 +96,16 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
   <textarea id="bt" placeholder="Type or paste here. Everyone sees it live."></textarea>
   <div class="muted" id="wc" style="margin-top:6px"></div></div></section>
 
+ <section class="tab" id="t-pen" hidden><div class="card">
+  <div class="row" style="margin-bottom:10px"><h3>Writing pen</h3><span class="pill" id="pmode"></span><span class="sp"></span>
+   <button class="btn s sm" onclick="pcopy()">📋 Copy image</button><button class="btn s sm" onclick="pimg(b=>dl(b,rid+'-pen.png'))">⬇ Save</button>
+   <button class="btn s sm a" onclick="pclear()">Clear</button></div>
+  <div class="row" id="ptool" style="margin-bottom:10px">
+   <button class="col on" style="background:#111827" data-c="#111827"></button><button class="col" style="background:#2563eb" data-c="#2563eb"></button><button class="col" style="background:#e11d48" data-c="#e11d48"></button><button class="col" style="background:#16a34a" data-c="#16a34a"></button><button class="col" style="background:#f59e0b" data-c="#f59e0b"></button>
+   <button class="btn s sm" data-c="e">🧽 Erase</button><span class="sp"></span>
+   <button class="btn s sm" data-w="3">Thin</button><button class="btn s sm" data-w="6">Medium</button><button class="btn s sm" data-w="12">Thick</button></div>
+  <canvas id="cv" width="1000" height="625"></canvas></div></section>
+
  <section class="tab" id="t-files" hidden><div class="card">
   <h3>Files &amp; folders</h3><p class="muted">Shared live from the host's device. Files vanish when the room closes.</p>
   <div class="row a" style="margin-bottom:10px"><label class="btn sm">Add files<input type="file" multiple hidden onchange="addF(this.files)"></label>
@@ -116,6 +127,7 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
  <section class="tab" id="t-class" hidden><div class="card">
   <div class="a"><h3>Controls</h3>
    <div class="sw"><span>Everyone can edit the board<br><small class="muted">Off = copy only</small></span><input type="checkbox" id="ce" onchange="S.edit=this.checked;sync()"></div>
+   <div class="sw"><span>Students can write with the pen<br><small class="muted">Off = view and copy only</small></span><input type="checkbox" id="cpn" onchange="S.pen=this.checked;sync()"></div>
    <div class="sw"><span>Students can send answers</span><input type="checkbox" id="cw" onchange="S.write=this.checked;sync()"></div>
    <label class="l">Timer</label><div class="row"><button class="btn s sm" onclick="timer(1)">1 min</button><button class="btn s sm" onclick="timer(3)">3 min</button><button class="btn s sm" onclick="timer(5)">5 min</button><button class="btn s sm" onclick="timer(0)">Stop</button></div></div>
   <div class="s"><h3>Take part</h3><div class="row" style="margin-top:8px"><button class="btn sm" onclick="sd({t:'hand'})">✋ Raise / lower hand</button>
@@ -132,7 +144,7 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let peer,conn,isAdmin=0,name='',rid='',conns={},FILES={},ANS=[],tabNow='board',warned=0;
-let S={text:'',edit:false,write:true,spot:null,poll:null,files:[],people:[],tend:0};
+let S={text:'',edit:false,write:true,pen:true,spot:null,poll:null,files:[],people:[],tend:0};
 const clean=v=>v.toLowerCase().replace(/[^a-z0-9_-]/g,'');
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2600)}
 function cp(v,m){(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).catch(()=>{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}).finally(()=>toast(m))}
@@ -161,8 +173,8 @@ function join(){rid=clean($('#jid').value);name=$('#jname').value.trim();if(!rid
 function enter(){$('#home').hidden=1;$('#room').hidden=0;$('#rn').textContent='Room: '+rid;
  $('#rs').textContent=isAdmin?'You are the host':'Joined as '+name;
  document.body.classList.toggle('adm',isAdmin);
- $$('.a').forEach(e=>e.hidden=!isAdmin);$$('.s').forEach(e=>e.hidden=!!isAdmin);
- const tabs=[['board','📝','Board'],['files','📁','Files'],['write','✍️',isAdmin?'Answers':'Write'],['poll','📊','Poll'],['class','👥','Class']];
+ $$('.a').forEach(e=>e.hidden=!isAdmin);$$('div.s').forEach(e=>e.hidden=!!isAdmin);
+ const tabs=[['board','📝','Board'],['pen','🖊️','Pen'],['files','📁','Files'],['write','✍️',isAdmin?'Answers':'Write'],['poll','📊','Poll'],['class','👥','Class']];
  $('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join('');go('board');render();
  if(isAdmin)toast('Room is live. Share the ID: '+rid)}
 function go(t){tabNow=t;$$('.tab').forEach(x=>x.hidden=x.id!='t-'+t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
@@ -172,17 +184,21 @@ function pack(){const l=S.tend>Date.now()?Math.round((S.tend-Date.now())/1000):0
 function sync(skip){render();bc({t:'s',s:pack()},skip)}
 function onAdmin(c,d){const p=S.people.find(x=>x.id==c.peer);
  if(d.t=='join'){conns[c.peer]=c;S.people.push({id:c.peer,name:d.n.slice(0,24),muted:0,hand:0});
-  for(const f of S.files)if(FILES[f.id])c.send({t:'f',id:f.id,data:FILES[f.id]});sync();toast(d.n+' joined');return}
+  for(const f of S.files)if(FILES[f.id])c.send({t:'f',id:f.id,data:FILES[f.id]});c.send({t:'pall',a:PEN});sync();toast(d.n+' joined');return}
  if(!p)return;
  if(d.t=='text'&&S.edit&&!p.muted){S.text=String(d.v).slice(0,50000);sync(c.peer)}
  else if(d.t=='ans'&&S.write&&!p.muted){ANS.unshift({n:p.name,v:String(d.v).slice(0,5000)});render();toast('New answer from '+p.name)}
  else if(d.t=='vote'&&S.poll&&S.poll.open){S.poll.votes[c.peer]=d.i;sync()}
  else if(d.t=='hand'){p.hand=!p.hand;if(p.hand)toast('✋ '+p.name+' raised a hand');sync()}
- else if(d.t=='react'){const m=d.e+' '+p.name;toast(m);bc({t:'ev',m})}}
+ else if(d.t=='react'){const m=d.e+' '+p.name;toast(m);bc({t:'ev',m})}
+ else if(d.t=='seg'&&S.pen&&!p.muted&&d.s){dseg(d.s);PEN.push(d.s);bc({t:'seg',s:d.s},c.peer)}}
 function onStu(d){
  if(d.t=='s'){S=d.s;S.tend=d.s.left?Date.now()+d.s.left*1000:0;if(!S.files.length)FILES={};render()}
  else if(d.t=='f'){FILES[d.id]=d.data;render()}
  else if(d.t=='x'){FILES={}}
+ else if(d.t=='seg')dseg(d.s)
+ else if(d.t=='pall'){cx.clearRect(0,0,1000,625);PEN=d.a||[];PEN.forEach(dseg)}
+ else if(d.t=='pclr'){cx.clearRect(0,0,1000,625)}
  else if(d.t=='ev')toast(d.m)}
 /* board */
 $('#bt').oninput=e=>{S.text=e.target.value;updWc();if(isAdmin)sync();else sd({t:'text',v:S.text})};
@@ -204,12 +220,26 @@ function mkPoll(){const q=$('#pq').value.trim(),o=$('#po').value.split('\n').map
 function vote(i){sd({t:'vote',i})}
 function timer(m){S.tend=m?Date.now()+m*60000:0;sync()}
 let tw=0;setInterval(()=>{const l=S.tend-Date.now();$('#tmw').hidden=!(l>0);if(l>0){tw=1;const s=Math.round(l/1000);$('#tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}else if(tw){tw=0;toast('⏱ Time is up!')}},500);
+/* pen */
+const cv=$('#cv'),cx=cv.getContext('2d');let PEN=[],pc='#111827',pw=4,pdown=0,last;
+function dseg(s){cx.save();cx.globalCompositeOperation=s.c=='e'?'destination-out':'source-over';cx.strokeStyle=s.c;cx.lineWidth=s.c=='e'?s.w*4:s.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();cx.moveTo(s.a*1000,s.b*625);cx.lineTo(s.x*1000,s.y*625);cx.stroke();cx.restore()}
+function canPen(){const m=S.people.find(p=>p.id==(peer&&peer.id));return isAdmin||(S.pen&&!(m&&m.muted))}
+function pos(e){const r=cv.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]}
+function emit(a,b){const s={c:pc,w:pw,a:a[0],b:a[1],x:b[0],y:b[1]};dseg(s);if(isAdmin){PEN.push(s);if(PEN.length>30000)PEN.shift();bc({t:'seg',s})}else sd({t:'seg',s})}
+cv.addEventListener('pointerdown',e=>{if(!canPen())return toast('The host has turned the pen off');pdown=1;cv.setPointerCapture(e.pointerId);last=pos(e);emit(last,last);e.preventDefault()});
+cv.addEventListener('pointermove',e=>{if(!pdown)return;const p=pos(e);emit(last,p);last=p});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>pdown=0));
+$('#ptool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){pc=b.dataset.c;$$('#ptool [data-c]').forEach(x=>x.classList.toggle('on',x==b))}if(b.dataset.w)pw=+b.dataset.w});
+function pclear(){PEN=[];cx.clearRect(0,0,1000,625);bc({t:'pclr'})}
+function pimg(cb){const t=document.createElement('canvas');t.width=1000;t.height=625;const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,625);x.drawImage(cv,0,0);t.toBlob(cb)}
+function pcopy(){pimg(b=>{try{navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(()=>toast('Image copied'))}catch(e){dl(b,rid+'-pen.png');toast('Copy not supported here. Saved instead.')}})}
 /* render */
 function render(){
  const me=S.people.find(p=>p.id==(peer&&peer.id)),muted=me&&me.muted,canEdit=isAdmin||(S.edit&&!muted);
  $('#rs').textContent=(isAdmin?'You are the host':'Joined as '+name)+' · '+S.people.length+' student'+(S.people.length==1?'':'s');
  const bt=$('#bt');if(bt.value!==S.text){const s=bt.selectionStart;bt.value=S.text;try{bt.setSelectionRange(s,s)}catch(e){}}
  bt.readOnly=!canEdit;updWc();
+ $('#cpn').checked=S.pen;const cpn=isAdmin||(S.pen&&!muted);$('#ptool').hidden=!cpn;$('#pmode').textContent=cpn?'🖊️ Pen on':'🔒 View and copy only';cv.style.cursor=cpn?'crosshair':'default';
  $('#mode').textContent=canEdit?'✏️ Editable':'🔒 Copy only';
  $('#dp').textContent=S.text||'Nothing on the board yet.';
  $('#spot').innerHTML=S.spot?`<div class="spot"><b>⭐ ${esc(S.spot.n)}</b><br>${esc(S.spot.v)} ${isAdmin?'<br><button class="btn s sm" onclick="S.spot=null;sync()">Hide</button>':''}</div>`:'';
