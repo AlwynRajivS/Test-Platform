@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClassCast – live classroom sharing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#14213d;--mut:#5d6b86;--line:#dde4f0;--a:#2563eb;--b:#06b6d4;--ok:#16a34a;--bad:#e11d48;--in:#f7f9fd;--sh:0 8px 30px rgba(20,33,61,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0)}
+:root[data-t=dark]{--bg:#0b1220;--card:#131c30;--ink:#e8eefc;--mut:#8fa0c4;--line:#243251;--a:#5b8cff;--b:#22d3ee;--in:#0f172a;--sh:0 8px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:16px/1.5 "Trebuchet MS",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .3s,color .3s}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.15}
+.g{background:linear-gradient(120deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh)}
+.btn{border:0;background:linear-gradient(120deg,var(--a),var(--b));color:#fff;padding:10px 16px;border-radius:12px;cursor:pointer;font-weight:700;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.96)}.btn.s{background:var(--in);color:var(--ink);border:1px solid var(--line)}.btn.r{background:var(--bad)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:6px 11px;font-size:14px}
+input[type=text],textarea{width:100%;background:var(--in);border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+textarea{resize:vertical;min-height:220px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.5px}
+.hero{text-align:center;padding:28px 0 18px}
+.hero h1{font-size:clamp(34px,7vw,60px);letter-spacing:-1.5px}
+.hero p{color:var(--mut);max-width:560px;margin:12px auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two .card{display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:14px;color:var(--mut)}
+.pill{background:var(--in);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+nav{display:flex;gap:6px;margin:10px 0 14px;overflow-x:auto}
+nav button{flex:1;min-width:64px;border:1px solid var(--line);background:var(--card);padding:9px 6px;border-radius:12px;cursor:pointer;font-size:14px;color:var(--mut)}
+nav button.on{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;border-color:transparent;font-weight:700}
+.spot{border-left:5px solid var(--b);background:var(--in);padding:12px 14px;border-radius:12px;margin-bottom:12px;white-space:pre-wrap}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item .n{flex:1;word-break:break-word}
+.ans{padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--in);white-space:pre-wrap;word-break:break-word}
+.ans b{display:block;color:var(--a);margin-bottom:4px}
+.opt{position:relative;display:flex;justify-content:space-between;width:100%;text-align:left;border:1px solid var(--line);background:var(--in);border-radius:12px;padding:12px 14px;margin-bottom:8px;overflow:hidden;cursor:pointer}
+.opt i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--a),var(--b));opacity:.25;transition:width .5s}
+.opt span,.opt b{position:relative}.opt.me{border-color:var(--a)}
+.rx{font-size:26px;background:var(--in);border:1px solid var(--line);border-radius:14px;padding:6px 12px;cursor:pointer}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw input{width:22px;height:22px;accent-color:var(--a)}
+label.l{font-weight:700;display:block;margin:10px 0 6px}
+.muted{color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;transition:transform .3s;z-index:60;max-width:90%;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+#disp{position:fixed;inset:0;background:var(--bg);z-index:50;padding:32px;display:none;overflow:auto}
+#disp.on{display:block}
+#disp pre{font:inherit;font-size:clamp(22px,4vw,44px);white-space:pre-wrap;word-break:break-word;line-height:1.4;margin:40px 0 0}
+#tm{font-variant-numeric:tabular-nums;font-weight:800;color:var(--bad)}
+[hidden]{display:none!important}
+@media(max-width:640px){.two{grid-template-columns:1fr}.wrap{padding:12px}
+nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0));background:var(--card);border-top:1px solid var(--line);z-index:40}
+#room .wrap{padding-bottom:84px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo g">ClassCast</div><div class="row"><span id="tmw" class="pill" hidden>⏱ <span id="tm"></span></span><button class="btn s sm" id="th" aria-label="Switch theme">🌙</button></div></div>
+
+<main id="home" class="wrap">
+ <div class="hero"><h1>Share anything with your class, <span class="g">live.</span></h1>
+ <p>Nothing is saved and nobody signs up. The host opens a room, students type its ID, and text, files and ideas move instantly.</p></div>
+ <div class="two">
+  <div class="card"><h2>Host a class</h2><span class="muted">Pick a room ID or let us create one.</span>
+   <input type="text" id="hid" placeholder="Room ID, e.g. physics9" maxlength="20" autocomplete="off">
+   <button class="btn" onclick="host()">Start room</button></div>
+  <div class="card"><h2>Join a class</h2><span class="muted">Enter the ID your teacher shared.</span>
+   <input type="text" id="jid" placeholder="Room ID" maxlength="20" autocomplete="off">
+   <input type="text" id="jname" placeholder="Your name" maxlength="24" autocomplete="off">
+   <button class="btn" onclick="join()">Join room</button></div>
+ </div>
+ <div class="chips"><span class="chip">Copy-only or editable board</span><span class="chip">File &amp; folder sharing</span><span class="chip">Live polls</span><span class="chip">Student answers</span><span class="chip">Spotlight</span><span class="chip">Timer</span><span class="chip">Hand raise &amp; reactions</span><span class="chip">Projector mode</span></div>
+</main>
+
+<main id="room" hidden>
+<div class="wrap">
+ <div class="card row"><div><h3 id="rn"></h3><span class="muted" id="rs"></span></div><span class="sp"></span>
+  <button class="btn s sm" onclick="cp(location.href.split('#')[0]+'#'+rid,'Link copied')">🔗 Invite link</button>
+  <button class="btn r sm" onclick="location.href=location.pathname">Leave</button></div>
+ <nav id="nav"></nav>
+
+ <section class="tab" id="t-board"><div class="card">
+  <div id="spot"></div>
+  <div class="row" style="margin-bottom:10px"><h3>Board</h3><span class="pill" id="mode"></span><span class="sp"></span>
+   <button class="btn s sm" onclick="cp($('#bt').value,'Text copied')">📋 Copy</button>
+   <button class="btn s sm" onclick="disp()">🖥 Display</button>
+   <button class="btn s sm a" onclick="S.text='';sync()">Clear</button></div>
+  <textarea id="bt" placeholder="Type or paste here. Everyone sees it live."></textarea>
+  <div class="muted" id="wc" style="margin-top:6px"></div></div></section>
+
+ <section class="tab" id="t-files" hidden><div class="card">
+  <h3>Files &amp; folders</h3><p class="muted">Shared live from the host's device. Files vanish when the room closes.</p>
+  <div class="row a" style="margin-bottom:10px"><label class="btn sm">Add files<input type="file" multiple hidden onchange="addF(this.files)"></label>
+   <label class="btn sm">Add folder<input type="file" webkitdirectory hidden onchange="addF(this.files)"></label>
+   <button class="btn s sm" onclick="S.files=[];FILES={};bc({t:'x'});sync()">Remove all</button></div>
+  <div id="fl"></div><button class="btn" id="zip" onclick="zipAll()" style="margin-top:12px" hidden>Download all as ZIP</button></div></section>
+
+ <section class="tab" id="t-write" hidden><div class="card">
+  <div id="wst"></div>
+  <div id="wf"><label class="l">Your answer</label><textarea id="wt" style="min-height:130px" placeholder="Write your answer for the class"></textarea>
+   <button class="btn" onclick="sendAns()" style="margin-top:10px">Send to teacher</button></div>
+  <div id="af"></div></div></section>
+
+ <section class="tab" id="t-poll" hidden><div class="card"><h3>Live poll</h3>
+  <div class="a" style="margin:10px 0"><input type="text" id="pq" placeholder="Question"><textarea id="po" style="min-height:90px;margin-top:8px" placeholder="One option per line"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="mkPoll()">Start poll</button><button class="btn s sm" onclick="if(S.poll){S.poll.open=0;sync()}">Close</button><button class="btn s sm" onclick="S.poll=null;sync()">Remove</button></div></div>
+  <div id="pl"></div></div></section>
+
+ <section class="tab" id="t-class" hidden><div class="card">
+  <div class="a"><h3>Controls</h3>
+   <div class="sw"><span>Everyone can edit the board<br><small class="muted">Off = copy only</small></span><input type="checkbox" id="ce" onchange="S.edit=this.checked;sync()"></div>
+   <div class="sw"><span>Students can send answers</span><input type="checkbox" id="cw" onchange="S.write=this.checked;sync()"></div>
+   <label class="l">Timer</label><div class="row"><button class="btn s sm" onclick="timer(1)">1 min</button><button class="btn s sm" onclick="timer(3)">3 min</button><button class="btn s sm" onclick="timer(5)">5 min</button><button class="btn s sm" onclick="timer(0)">Stop</button></div></div>
+  <div class="s"><h3>Take part</h3><div class="row" style="margin-top:8px"><button class="btn sm" onclick="sd({t:'hand'})">✋ Raise / lower hand</button>
+   <button class="rx" onclick="sd({t:'react',e:'👍'})">👍</button><button class="rx" onclick="sd({t:'react',e:'👏'})">👏</button><button class="rx" onclick="sd({t:'react',e:'😕'})">😕</button><button class="rx" onclick="sd({t:'react',e:'💡'})">💡</button></div></div>
+  <h3 style="margin-top:18px">In the room <span class="muted" id="pc"></span></h3><div id="pp"></div></div></section>
+</div></main>
+
+<div id="disp"><button class="btn s" onclick="disp()">Close</button><pre id="dp"></pre></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let peer,conn,isAdmin=0,name='',rid='',conns={},FILES={},ANS=[],tabNow='board',warned=0;
+let S={text:'',edit:false,write:true,spot:null,poll:null,files:[],people:[],tend:0};
+const clean=v=>v.toLowerCase().replace(/[^a-z0-9_-]/g,'');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2600)}
+function cp(v,m){(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).catch(()=>{const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}).finally(()=>toast(m))}
+/* theme */
+function theme(t){document.documentElement.dataset.t=t;$('#th').textContent=t=='dark'?'☀️':'🌙';try{localStorage.setItem('cc',t)}catch(e){}}
+let st=null;try{st=localStorage.getItem('cc')}catch(e){}
+theme(st||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('#th').onclick=()=>theme(document.documentElement.dataset.t=='dark'?'light':'dark');
+if(location.hash)$('#jid').value=clean(location.hash.slice(1));
+/* networking */
+function host(){rid=clean($('#hid').value)||Math.random().toString(36).slice(2,8);isAdmin=1;name='Host';
+ peer=new Peer('clsroom-'+rid);peer.on('open',enter);
+ peer.on('error',e=>toast(e.type=='unavailable-id'?'That room ID is taken. Try another.':'Connection problem: '+e.type));
+ peer.on('connection',c=>{c.on('data',d=>onAdmin(c,d));c.on('close',()=>{S.people=S.people.filter(p=>p.id!=c.peer);delete conns[c.peer];sync()})})}
+function join(){rid=clean($('#jid').value);name=$('#jname').value.trim();if(!rid||!name)return toast('Enter the room ID and your name');
+ peer=new Peer();peer.on('open',()=>{conn=peer.connect('clsroom-'+rid,{reliable:true});
+  conn.on('open',()=>{conn.send({t:'join',n:name});enter()});conn.on('data',onStu);
+  conn.on('close',()=>{toast('The class has ended');setTimeout(()=>location.href=location.pathname,1800)})});
+ peer.on('error',e=>toast(e.type=='peer-unavailable'?'Room not found. Check the ID.':'Connection problem: '+e.type))}
+function enter(){$('#home').hidden=1;$('#room').hidden=0;$('#rn').textContent='Room: '+rid;
+ $('#rs').textContent=isAdmin?'You are the host':'Joined as '+name;
+ document.body.classList.toggle('adm',isAdmin);
+ $$('.a').forEach(e=>e.hidden=!isAdmin);$$('.s').forEach(e=>e.hidden=!!isAdmin);
+ const tabs=[['board','📝','Board'],['files','📁','Files'],['write','✍️',isAdmin?'Answers':'Write'],['poll','📊','Poll'],['class','👥','Class']];
+ $('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join('');go('board');render();
+ if(isAdmin)toast('Room is live. Share the ID: '+rid)}
+function go(t){tabNow=t;$$('.tab').forEach(x=>x.hidden=x.id!='t-'+t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
+function sd(o){if(conn&&conn.open)conn.send(o)}
+function bc(o,skip){for(const k in conns)if(k!=skip&&conns[k].open)conns[k].send(o)}
+function pack(){const l=S.tend>Date.now()?Math.round((S.tend-Date.now())/1000):0;return{...S,tend:0,left:l}}
+function sync(skip){render();bc({t:'s',s:pack()},skip)}
+function onAdmin(c,d){const p=S.people.find(x=>x.id==c.peer);
+ if(d.t=='join'){conns[c.peer]=c;S.people.push({id:c.peer,name:d.n.slice(0,24),muted:0,hand:0});
+  for(const f of S.files)if(FILES[f.id])c.send({t:'f',id:f.id,data:FILES[f.id]});sync();toast(d.n+' joined');return}
+ if(!p)return;
+ if(d.t=='text'&&S.edit&&!p.muted){S.text=String(d.v).slice(0,50000);sync(c.peer)}
+ else if(d.t=='ans'&&S.write&&!p.muted){ANS.unshift({n:p.name,v:String(d.v).slice(0,5000)});render();toast('New answer from '+p.name)}
+ else if(d.t=='vote'&&S.poll&&S.poll.open){S.poll.votes[c.peer]=d.i;sync()}
+ else if(d.t=='hand'){p.hand=!p.hand;if(p.hand)toast('✋ '+p.name+' raised a hand');sync()}
+ else if(d.t=='react'){const m=d.e+' '+p.name;toast(m);bc({t:'ev',m})}}
+function onStu(d){
+ if(d.t=='s'){S=d.s;S.tend=d.s.left?Date.now()+d.s.left*1000:0;if(!S.files.length)FILES={};render()}
+ else if(d.t=='f'){FILES[d.id]=d.data;render()}
+ else if(d.t=='x'){FILES={}}
+ else if(d.t=='ev')toast(d.m)}
+/* board */
+$('#bt').oninput=e=>{S.text=e.target.value;updWc();if(isAdmin)sync();else sd({t:'text',v:S.text})};
+function updWc(){const v=$('#bt').value.trim();$('#wc').textContent=(v?v.split(/\s+/).length:0)+' words · '+$('#bt').value.length+' characters'}
+function disp(){const d=$('#disp');d.classList.toggle('on');if(d.classList.contains('on')&&d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}
+/* files */
+async function addF(list){let tot=0;for(const f of list)tot+=f.size;if(tot>80e6)toast('Large share ('+Math.round(tot/1e6)+' MB). It may take a while.');
+ for(const f of list){const id=Math.random().toString(36).slice(2,9),buf=await f.arrayBuffer();FILES[id]=buf;
+  S.files.push({id,name:f.webkitRelativePath||f.name,size:f.size});bc({t:'f',id,data:buf})}sync();toast(list.length+' file(s) shared')}
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function getF(id){const f=S.files.find(x=>x.id==id);if(f&&FILES[f.id])dl(new Blob([FILES[f.id]]),f.name.split('/').pop())}
+function zipAll(){const z=new JSZip();S.files.forEach(f=>FILES[f.id]&&z.file(f.name,FILES[f.id]));z.generateAsync({type:'blob'}).then(b=>dl(b,rid+'-files.zip'))}
+const kb=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
+/* answers, poll, timer */
+function sendAns(){const v=$('#wt').value.trim();if(!v)return;sd({t:'ans',v});$('#wt').value='';toast('Sent to teacher')}
+function spot(i){S.spot={n:ANS[i].n,v:ANS[i].v};sync();go('board')}
+function mkPoll(){const q=$('#pq').value.trim(),o=$('#po').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!q||o.length<2)return toast('Add a question and at least 2 options');
+ S.poll={q,opts:o.slice(0,8),votes:{},open:1};sync()}
+function vote(i){sd({t:'vote',i})}
+function timer(m){S.tend=m?Date.now()+m*60000:0;sync()}
+let tw=0;setInterval(()=>{const l=S.tend-Date.now();$('#tmw').hidden=!(l>0);if(l>0){tw=1;const s=Math.round(l/1000);$('#tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}else if(tw){tw=0;toast('⏱ Time is up!')}},500);
+/* render */
+function render(){
+ const me=S.people.find(p=>p.id==(peer&&peer.id)),muted=me&&me.muted,canEdit=isAdmin||(S.edit&&!muted);
+ $('#rs').textContent=(isAdmin?'You are the host':'Joined as '+name)+' · '+S.people.length+' student'+(S.people.length==1?'':'s');
+ const bt=$('#bt');if(bt.value!==S.text){const s=bt.selectionStart;bt.value=S.text;try{bt.setSelectionRange(s,s)}catch(e){}}
+ bt.readOnly=!canEdit;updWc();
+ $('#mode').textContent=canEdit?'✏️ Editable':'🔒 Copy only';
+ $('#dp').textContent=S.text||'Nothing on the board yet.';
+ $('#spot').innerHTML=S.spot?`<div class="spot"><b>⭐ ${esc(S.spot.n)}</b><br>${esc(S.spot.v)} ${isAdmin?'<br><button class="btn s sm" onclick="S.spot=null;sync()">Hide</button>':''}</div>`:'';
+ $('#ce').checked=S.edit;$('#cw').checked=S.write;
+ /* files */
+ $('#fl').innerHTML=S.files.length?S.files.map(f=>`<div class="item"><span>📄</span><span class="n">${esc(f.name)}<br><small class="muted">${kb(f.size)}</small></span><button class="btn sm" ${FILES[f.id]?'':'disabled'} onclick="getF('${f.id}')">${FILES[f.id]?'Download':'Loading…'}</button></div>`).join(''):'<p class="muted">No files shared yet.</p>';
+ $('#zip').hidden=S.files.length<2;
+ /* write */
+ const ok=S.write&&!muted;$('#wf').hidden=isAdmin;
+ $('#wst').innerHTML=isAdmin?'<h3>Student answers</h3>':`<h3>Write</h3><p class="muted">${ok?'Send your answer to the teacher.':'Writing is switched off right now.'}</p>`;
+ $('#wt').disabled=!ok;$('#wf .btn').disabled=!ok;
+ $('#af').innerHTML=isAdmin?(ANS.length?ANS.map((a,i)=>`<div class="ans"><b>${esc(a.n)}</b>${esc(a.v)}<div class="row" style="margin-top:8px"><button class="btn sm" onclick="spot(${i})">⭐ Spotlight</button><button class="btn s sm" onclick="cp(ANS[${i}].v,'Copied')">Copy</button><button class="btn s sm" onclick="ANS.splice(${i},1);render()">Remove</button></div></div>`).join(''):'<p class="muted">Answers appear here as students send them.</p>'):'';
+ /* poll */
+ const pl=S.poll;
+ $('#pl').innerHTML=pl?(()=>{const v=Object.values(pl.votes),t=v.length,mine=pl.votes[peer&&peer.id];
+  return `<h3>${esc(pl.q)}</h3><p class="muted">${t} vote${t==1?'':'s'} · ${pl.open?'open':'closed'}</p>`+pl.opts.map((o,i)=>{const c=v.filter(x=>x==i).length;
+  return `<button class="opt ${mine===i?'me':''}" ${isAdmin||!pl.open?'disabled':''} onclick="vote(${i})"><i style="width:${t?c/t*100:0}%"></i><span>${esc(o)}</span><b>${c}</b></button>`}).join('')})():'<p class="muted">No poll running.</p>';
+ /* people */
+ $('#pc').textContent='('+S.people.length+')';
+ $('#pp').innerHTML=S.people.length?S.people.map(p=>`<div class="item"><span>${p.hand?'✋':'🙂'}</span><span class="n">${esc(p.name)}${p.id==(peer&&peer.id)?' (you)':''}${p.muted?' <small class="muted">· writing off</small>':''}</span>${isAdmin?`<button class="btn s sm" onclick="mute('${p.id}')">${p.muted?'Allow writing':'Mute'}</button>`:''}</div>`).join(''):'<p class="muted">Waiting for students. Share the room ID.</p>'}
+function mute(id){const p=S.people.find(x=>x.id==id);p.muted=p.muted?0:1;sync()}
+</script>
+</body>
+</html>
