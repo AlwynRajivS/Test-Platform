@@ -120,8 +120,8 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
   <div id="af"></div></div></section>
 
  <section class="tab" id="t-poll" hidden><div class="card"><h3>Live poll</h3>
-  <div class="a" style="margin:10px 0"><input type="text" id="pq" placeholder="Question"><textarea id="po" style="min-height:90px;margin-top:8px" placeholder="One option per line"></textarea>
-  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="mkPoll()">Start poll</button><button class="btn s sm" onclick="if(S.poll){S.poll.open=0;sync()}">Close</button><button class="btn s sm" onclick="S.poll=null;sync()">Remove</button></div></div>
+  <div class="a" style="margin:10px 0"><input type="text" id="pq" placeholder="Question"><textarea id="po" style="min-height:90px;margin-top:8px" placeholder="One option per line. Put * before the correct answer to make it a scored quiz."></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="mkPoll()">Start poll</button><button class="btn s sm" onclick="closePoll()">Close</button><button class="btn s sm" onclick="S.poll=null;sync()">Remove</button></div></div>
   <div id="pl"></div></div></section>
 
  <section class="tab" id="t-class" hidden><div class="card">
@@ -129,7 +129,8 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
    <div class="sw"><span>Everyone can edit the board<br><small class="muted">Off = copy only</small></span><input type="checkbox" id="ce" onchange="S.edit=this.checked;sync()"></div>
    <div class="sw"><span>Students can write with the pen<br><small class="muted">Off = view and copy only</small></span><input type="checkbox" id="cpn" onchange="S.pen=this.checked;sync()"></div>
    <div class="sw"><span>Students can send answers</span><input type="checkbox" id="cw" onchange="S.write=this.checked;sync()"></div>
-   <label class="l">Timer</label><div class="row"><button class="btn s sm" onclick="timer(1)">1 min</button><button class="btn s sm" onclick="timer(3)">3 min</button><button class="btn s sm" onclick="timer(5)">5 min</button><button class="btn s sm" onclick="timer(0)">Stop</button></div></div>
+   <label class="l">Timer</label><div class="row"><button class="btn s sm" onclick="timer(1)">1 min</button><button class="btn s sm" onclick="timer(3)">3 min</button><button class="btn s sm" onclick="timer(5)">5 min</button><button class="btn s sm" onclick="timer(0)">Stop</button></div>
+   <label class="l">Activities</label><button class="btn s sm" onclick="pick()">🎲 Pick a student</button></div>
   <div class="s"><h3>Take part</h3><div class="row" style="margin-top:8px"><button class="btn sm" onclick="sd({t:'hand'})">✋ Raise / lower hand</button>
    <button class="rx" onclick="sd({t:'react',e:'👍'})">👍</button><button class="rx" onclick="sd({t:'react',e:'👏'})">👏</button><button class="rx" onclick="sd({t:'react',e:'😕'})">😕</button><button class="rx" onclick="sd({t:'react',e:'💡'})">💡</button></div></div>
   <h3 style="margin-top:18px">In the room <span class="muted" id="pc"></span></h3><div id="pp"></div></div></section>
@@ -138,7 +139,7 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
 <div id="disp"><button class="btn s" onclick="disp()">Close</button><pre id="dp"></pre></div>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -154,22 +155,27 @@ let st=null;try{st=localStorage.getItem('cc')}catch(e){}
 theme(st||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('#th').onclick=()=>theme(document.documentElement.dataset.t=='dark'?'light':'dark');
 if(location.hash)$('#jid').value=clean(location.hash.slice(1));
-/* networking */
-const CFG={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
- {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
-function host(){rid=clean($('#hid').value)||Math.random().toString(36).slice(2,8);isAdmin=1;name='Host';
- peer=new Peer('clsroom-'+rid,CFG);peer.on('open',enter);
- peer.on('disconnected',()=>{toast('Reconnecting to server…');peer.reconnect()});
- peer.on('error',e=>toast(e.type=='unavailable-id'?'That room ID is taken. Try another.':'Connection problem: '+e.type));
- peer.on('connection',c=>{c.on('data',d=>onAdmin(c,d));c.on('close',()=>{S.people=S.people.filter(p=>p.id!=c.peer);delete conns[c.peer];sync()})})}
+/* networking: public MQTT relay over WebSocket, works across any network */
+const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+const rnd=()=>Math.random().toString(36).slice(2,9);
+let mq,myid=rnd(),bi=0,TP,joined=0,RX={};
+function link(onOk,will){const o={clientId:'cc'+rnd()+rnd(),reconnectPeriod:2500,connectTimeout:8000,keepalive:20,clean:true};if(will)o.will=will;
+ const m=mq=mqtt.connect(window.BROKER||BR[bi],o);let ok=0;
+ const tm=setTimeout(()=>{if(ok)return;if(bi<BR.length-1){bi++;m.end(true);link(onOk,will)}else toast('Cannot reach the relay server. Check the internet.')},9000);
+ m.on('connect',()=>{if(!ok){ok=1;clearTimeout(tm);onOk()}else toast('Reconnected')});
+ m.on('error',()=>{});
+ m.on('message',(t,b)=>{let d;try{d=JSON.parse(b.toString())}catch(e){return}isAdmin?onAdmin(d):onStu(d)})}
+function pub(t,o,q){if(mq)mq.publish(t,JSON.stringify(o),{qos:q===undefined?1:q})}
+function bc(o,skip){pub(TP+'/down',skip?{...o,sk:skip}:o)}
+function to(id,o){pub(TP+'/to/'+id,o)}
+function sd(o){pub(TP+'/up',{...o,f:myid})}
+function host(){rid=clean($('#hid').value)||rnd().slice(0,6);isAdmin=1;name='Host';TP='cc1/'+rid;
+ link(()=>mq.subscribe(TP+'/up',{qos:1},()=>enter()),{topic:TP+'/down',payload:JSON.stringify({t:'end'}),qos:1})}
 function join(){rid=clean($('#jid').value);name=$('#jname').value.trim();if(!rid||!name)return toast('Enter the room ID and your name');
- if(peer)try{peer.destroy()}catch(e){}
- toast('Connecting…');let done=0;
- const to=setTimeout(()=>{if(!done)toast('Could not connect. Ask the host to keep the page open, then try again.')},20000);
- peer=new Peer(CFG);peer.on('open',()=>{conn=peer.connect('clsroom-'+rid,{reliable:true});
-  conn.on('open',()=>{done=1;clearTimeout(to);conn.send({t:'join',n:name});enter()});conn.on('data',onStu);
-  conn.on('close',()=>{toast('The class has ended');setTimeout(()=>location.href=location.pathname,1800)})});
- peer.on('error',e=>toast(e.type=='peer-unavailable'?'Room not found. Check the ID.':'Connection problem: '+e.type))}
+ TP='cc1/'+rid;toast('Connecting…');let tries=0;
+ link(()=>mq.subscribe([TP+'/down',TP+'/to/'+myid],{qos:1},()=>{const go=()=>{if(joined)return;if(tries++>2)return toast('Room not found. Check the ID, and ask the host to start the room first.');sd({t:'join',n:name});setTimeout(go,2500)};go()}),
+  {topic:TP+'/up',payload:JSON.stringify({t:'bye',f:myid}),qos:1})}
+addEventListener('pagehide',()=>{if(!isAdmin&&joined)sd({t:'bye'})});
 function enter(){$('#home').hidden=1;$('#room').hidden=0;$('#rn').textContent='Room: '+rid;
  $('#rs').textContent=isAdmin?'You are the host':'Joined as '+name;
  document.body.classList.toggle('adm',isAdmin);
@@ -178,36 +184,41 @@ function enter(){$('#home').hidden=1;$('#room').hidden=0;$('#rn').textContent='R
  $('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join('');go('board');render();
  if(isAdmin)toast('Room is live. Share the ID: '+rid)}
 function go(t){tabNow=t;$$('.tab').forEach(x=>x.hidden=x.id!='t-'+t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
-function sd(o){if(conn&&conn.open)conn.send(o)}
-function bc(o,skip){for(const k in conns)if(k!=skip&&conns[k].open)conns[k].send(o)}
-function pack(){const l=S.tend>Date.now()?Math.round((S.tend-Date.now())/1000):0;return{...S,tend:0,left:l}}
+function pack(){const l=S.tend>Date.now()?Math.round((S.tend-Date.now())/1000):0;const q=S.poll&&S.poll.open?{...S.poll,ans:-1}:S.poll;return{...S,poll:q,tend:0,left:l}}
 function sync(skip){render();bc({t:'s',s:pack()},skip)}
-function onAdmin(c,d){const p=S.people.find(x=>x.id==c.peer);
- if(d.t=='join'){conns[c.peer]=c;S.people.push({id:c.peer,name:d.n.slice(0,24),muted:0,hand:0});
-  for(const f of S.files)if(FILES[f.id])c.send({t:'f',id:f.id,data:FILES[f.id]});c.send({t:'pall',a:PEN});sync();toast(d.n+' joined');return}
+async function sendFile(id,buf,dst){const u=new Uint8Array(buf),N=36000,n=Math.ceil(u.length/N)||1;
+ for(let i=0;i<n;i++){const part=u.subarray(i*N,(i+1)*N);let b='';for(let j=0;j<part.length;j+=8192)b+=String.fromCharCode.apply(null,part.subarray(j,j+8192));
+  const m={t:'fc',id,i,n,d:btoa(b)};dst?to(dst,m):bc(m);if(i%6==5)await new Promise(r=>setTimeout(r,80))}}
+async function sendPen(id){for(let i=0;i<PEN.length||i==0;i+=400){to(id,{t:'pall',a:PEN.slice(i,i+400),r:i==0});await new Promise(r=>setTimeout(r,40))}}
+function onAdmin(d){const id=d.f;if(!id)return;let p=S.people.find(x=>x.id==id);
+ if(d.t=='join'){const nw=!p;if(nw){p={id,name:String(d.n).slice(0,24),muted:0,hand:0,score:0};S.people.push(p);toast(p.name+' joined')}
+  to(id,{t:'s',s:pack(),you:1});if(nw){sync();(async()=>{for(const f of S.files)if(FILES[f.id])await sendFile(f.id,FILES[f.id],id);sendPen(id)})()}return}
  if(!p)return;
- if(d.t=='text'&&S.edit&&!p.muted){S.text=String(d.v).slice(0,50000);sync(c.peer)}
+ if(d.t=='bye'){S.people=S.people.filter(x=>x.id!=id);sync()}
+ else if(d.t=='text'&&S.edit&&!p.muted){S.text=String(d.v).slice(0,50000);sync(id)}
  else if(d.t=='ans'&&S.write&&!p.muted){ANS.unshift({n:p.name,v:String(d.v).slice(0,5000)});render();toast('New answer from '+p.name)}
- else if(d.t=='vote'&&S.poll&&S.poll.open){S.poll.votes[c.peer]=d.i;sync()}
+ else if(d.t=='vote'&&S.poll&&S.poll.open){S.poll.votes[id]=d.i;sync()}
  else if(d.t=='hand'){p.hand=!p.hand;if(p.hand)toast('✋ '+p.name+' raised a hand');sync()}
  else if(d.t=='react'){const m=d.e+' '+p.name;toast(m);bc({t:'ev',m})}
- else if(d.t=='seg'&&S.pen&&!p.muted&&d.s){dseg(d.s);PEN.push(d.s);bc({t:'seg',s:d.s},c.peer)}}
-function onStu(d){
- if(d.t=='s'){S=d.s;S.tend=d.s.left?Date.now()+d.s.left*1000:0;if(!S.files.length)FILES={};render()}
- else if(d.t=='f'){FILES[d.id]=d.data;render()}
+ else if(d.t=='segs'&&S.pen&&!p.muted&&Array.isArray(d.a)){d.a.forEach(dseg);PEN.push(...d.a);if(PEN.length>6000)PEN.splice(0,PEN.length-6000);bc({t:'segs',a:d.a},id)}}
+function onStu(d){if(d.sk==myid&&d.t!='s')return;
+ if(d.t=='s'){if(d.sk==myid)d.s.text=S.text;S=d.s;S.tend=d.s.left?Date.now()+d.s.left*1000:0;if(!S.files.length)FILES={};if(d.you&&!joined){joined=1;enter()}else if(joined)render()}
+ else if(!joined)return;
+ else if(d.t=='fc'){const r=RX[d.id]||(RX[d.id]={p:[],c:0});if(!r.p[d.i]){r.p[d.i]=d.d;r.c++}
+  if(r.c==d.n){FILES[d.id]=new Blob(r.p.map(b=>{const t=atob(b),u=new Uint8Array(t.length);for(let k=0;k<t.length;k++)u[k]=t.charCodeAt(k);return u}));delete RX[d.id];render()}}
  else if(d.t=='x'){FILES={}}
- else if(d.t=='seg')dseg(d.s)
- else if(d.t=='pall'){cx.clearRect(0,0,1000,625);PEN=d.a||[];PEN.forEach(dseg)}
+ else if(d.t=='segs')d.a.forEach(dseg)
+ else if(d.t=='pall'){if(d.r)cx.clearRect(0,0,1000,625);d.a.forEach(dseg)}
  else if(d.t=='pclr'){cx.clearRect(0,0,1000,625)}
- else if(d.t=='ev')toast(d.m)}
+ else if(d.t=='ev')toast(d.m)
+ else if(d.t=='end'){toast('The class has ended');setTimeout(()=>location.href=location.pathname,1800)}}
 /* board */
 $('#bt').oninput=e=>{S.text=e.target.value;updWc();if(isAdmin)sync();else sd({t:'text',v:S.text})};
 function updWc(){const v=$('#bt').value.trim();$('#wc').textContent=(v?v.split(/\s+/).length:0)+' words · '+$('#bt').value.length+' characters'}
 function disp(){const d=$('#disp');d.classList.toggle('on');if(d.classList.contains('on')&&d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}
 /* files */
-async function addF(list){let tot=0;for(const f of list)tot+=f.size;if(tot>80e6)toast('Large share ('+Math.round(tot/1e6)+' MB). It may take a while.');
- for(const f of list){const id=Math.random().toString(36).slice(2,9),buf=await f.arrayBuffer();FILES[id]=buf;
-  S.files.push({id,name:f.webkitRelativePath||f.name,size:f.size});bc({t:'f',id,data:buf})}sync();toast(list.length+' file(s) shared')}
+async function addF(list){let tot=0;for(const f of list)tot+=f.size;if(tot>8e6)return toast('Live sharing supports up to 8 MB at a time.');
+ for(const f of list){const id=rnd(),buf=await f.arrayBuffer();FILES[id]=buf;S.files.push({id,name:f.webkitRelativePath||f.name,size:f.size});sync();await sendFile(id,buf)}toast(list.length+' file(s) shared')}
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function getF(id){const f=S.files.find(x=>x.id==id);if(f&&FILES[f.id])dl(new Blob([FILES[f.id]]),f.name.split('/').pop())}
 function zipAll(){const z=new JSZip();S.files.forEach(f=>FILES[f.id]&&z.file(f.name,FILES[f.id]));z.generateAsync({type:'blob'}).then(b=>dl(b,rid+'-files.zip'))}
@@ -215,17 +226,19 @@ const kb=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
 /* answers, poll, timer */
 function sendAns(){const v=$('#wt').value.trim();if(!v)return;sd({t:'ans',v});$('#wt').value='';toast('Sent to teacher')}
 function spot(i){S.spot={n:ANS[i].n,v:ANS[i].v};sync();go('board')}
-function mkPoll(){const q=$('#pq').value.trim(),o=$('#po').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!q||o.length<2)return toast('Add a question and at least 2 options');
- S.poll={q,opts:o.slice(0,8),votes:{},open:1};sync()}
+function mkPoll(){const q=$('#pq').value.trim();let ans=-1;const o=$('#po').value.split('\n').map(x=>x.trim()).filter(Boolean).map((x,i)=>{if(x[0]=='*'){ans=i;return x.slice(1).trim()}return x});if(!q||o.length<2)return toast('Add a question and at least 2 options');
+ S.poll={q,opts:o.slice(0,8),votes:{},open:1,ans};sync()}
+function closePoll(){const pl=S.poll;if(!pl||!pl.open)return;pl.open=0;if(pl.ans>=0){S.people.forEach(p=>{if(pl.votes[p.id]==pl.ans)p.score=(p.score||0)+10});toast('Quiz closed. Correct answers earn 10 points')}sync()}
+function pick(){if(!S.people.length)return toast('No students yet');const p=S.people[Math.floor(Math.random()*S.people.length)],m='🎯 '+p.name+', you are up!';toast(m);bc({t:'ev',m})}
 function vote(i){sd({t:'vote',i})}
 function timer(m){S.tend=m?Date.now()+m*60000:0;sync()}
 let tw=0;setInterval(()=>{const l=S.tend-Date.now();$('#tmw').hidden=!(l>0);if(l>0){tw=1;const s=Math.round(l/1000);$('#tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}else if(tw){tw=0;toast('⏱ Time is up!')}},500);
 /* pen */
 const cv=$('#cv'),cx=cv.getContext('2d');let PEN=[],pc='#111827',pw=4,pdown=0,last;
 function dseg(s){cx.save();cx.globalCompositeOperation=s.c=='e'?'destination-out':'source-over';cx.strokeStyle=s.c;cx.lineWidth=s.c=='e'?s.w*4:s.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();cx.moveTo(s.a*1000,s.b*625);cx.lineTo(s.x*1000,s.y*625);cx.stroke();cx.restore()}
-function canPen(){const m=S.people.find(p=>p.id==(peer&&peer.id));return isAdmin||(S.pen&&!(m&&m.muted))}
+function canPen(){const m=S.people.find(p=>p.id==(myid));return isAdmin||(S.pen&&!(m&&m.muted))}
 function pos(e){const r=cv.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]}
-function emit(a,b){const s={c:pc,w:pw,a:a[0],b:a[1],x:b[0],y:b[1]};dseg(s);if(isAdmin){PEN.push(s);if(PEN.length>30000)PEN.shift();bc({t:'seg',s})}else sd({t:'seg',s})}
+let SB=[],ft=0;function emit(a,b){const s={c:pc,w:pw,a:a[0],b:a[1],x:b[0],y:b[1]};dseg(s);if(isAdmin){PEN.push(s);if(PEN.length>6000)PEN.shift()}SB.push(s);if(!ft)ft=setTimeout(()=>{ft=0;const a=SB.splice(0);isAdmin?bc({t:'segs',a}):sd({t:'segs',a})},60)}
 cv.addEventListener('pointerdown',e=>{if(!canPen())return toast('The host has turned the pen off');pdown=1;cv.setPointerCapture(e.pointerId);last=pos(e);emit(last,last);e.preventDefault()});
 cv.addEventListener('pointermove',e=>{if(!pdown)return;const p=pos(e);emit(last,p);last=p});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>pdown=0));
@@ -235,7 +248,7 @@ function pimg(cb){const t=document.createElement('canvas');t.width=1000;t.height
 function pcopy(){pimg(b=>{try{navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(()=>toast('Image copied'))}catch(e){dl(b,rid+'-pen.png');toast('Copy not supported here. Saved instead.')}})}
 /* render */
 function render(){
- const me=S.people.find(p=>p.id==(peer&&peer.id)),muted=me&&me.muted,canEdit=isAdmin||(S.edit&&!muted);
+ const me=S.people.find(p=>p.id==(myid)),muted=me&&me.muted,canEdit=isAdmin||(S.edit&&!muted);
  $('#rs').textContent=(isAdmin?'You are the host':'Joined as '+name)+' · '+S.people.length+' student'+(S.people.length==1?'':'s');
  const bt=$('#bt');if(bt.value!==S.text){const s=bt.selectionStart;bt.value=S.text;try{bt.setSelectionRange(s,s)}catch(e){}}
  bt.readOnly=!canEdit;updWc();
@@ -254,12 +267,12 @@ function render(){
  $('#af').innerHTML=isAdmin?(ANS.length?ANS.map((a,i)=>`<div class="ans"><b>${esc(a.n)}</b>${esc(a.v)}<div class="row" style="margin-top:8px"><button class="btn sm" onclick="spot(${i})">⭐ Spotlight</button><button class="btn s sm" onclick="cp(ANS[${i}].v,'Copied')">Copy</button><button class="btn s sm" onclick="ANS.splice(${i},1);render()">Remove</button></div></div>`).join(''):'<p class="muted">Answers appear here as students send them.</p>'):'';
  /* poll */
  const pl=S.poll;
- $('#pl').innerHTML=pl?(()=>{const v=Object.values(pl.votes),t=v.length,mine=pl.votes[peer&&peer.id];
+ $('#pl').innerHTML=pl?(()=>{const v=Object.values(pl.votes),t=v.length,mine=pl.votes[myid];
   return `<h3>${esc(pl.q)}</h3><p class="muted">${t} vote${t==1?'':'s'} · ${pl.open?'open':'closed'}</p>`+pl.opts.map((o,i)=>{const c=v.filter(x=>x==i).length;
-  return `<button class="opt ${mine===i?'me':''}" ${isAdmin||!pl.open?'disabled':''} onclick="vote(${i})"><i style="width:${t?c/t*100:0}%"></i><span>${esc(o)}</span><b>${c}</b></button>`}).join('')})():'<p class="muted">No poll running.</p>';
+  return `<button class="opt ${mine===i?'me':''}" ${isAdmin||!pl.open?'disabled':''} onclick="vote(${i})"><i style="width:${t?c/t*100:0}%"></i><span>${esc(o)}${!pl.open&&pl.ans==i?' ✅':''}</span><b>${c}</b></button>`}).join('')})():'<p class="muted">No poll running.</p>';
  /* people */
  $('#pc').textContent='('+S.people.length+')';
- $('#pp').innerHTML=S.people.length?S.people.map(p=>`<div class="item"><span>${p.hand?'✋':'🙂'}</span><span class="n">${esc(p.name)}${p.id==(peer&&peer.id)?' (you)':''}${p.muted?' <small class="muted">· writing off</small>':''}</span>${isAdmin?`<button class="btn s sm" onclick="mute('${p.id}')">${p.muted?'Allow writing':'Mute'}</button>`:''}</div>`).join(''):'<p class="muted">Waiting for students. Share the room ID.</p>'}
+ $('#pp').innerHTML=S.people.length?[...S.people].sort((a,b)=>(b.score||0)-(a.score||0)).map(p=>`<div class="item"><span>${p.hand?'✋':'🙂'}</span><span class="n">${esc(p.name)}${p.id==(myid)?' (you)':''}${p.score?` <small class="muted">· ${p.score} pts</small>`:''}${p.muted?' <small class="muted">· writing off</small>':''}</span>${isAdmin?`<button class="btn s sm" onclick="mute('${p.id}')">${p.muted?'Allow writing':'Mute'}</button>`:''}</div>`).join(''):'<p class="muted">Waiting for students. Share the room ID.</p>'}
 function mute(id){const p=S.people.find(x=>x.id==id);p.muted=p.muted?0:1;sync()}
 </script>
 </body>
