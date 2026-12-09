@@ -49,7 +49,15 @@ nav button.on{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;bo
 label.l{font-weight:700;display:block;margin:10px 0 6px}
 .muted{color:var(--mut)}
 #cv{width:100%;aspect-ratio:1000/625;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair;display:block}.col{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.col.on{box-shadow:0 0 0 3px var(--a)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;transition:transform .3s;z-index:60;max-width:90%;text-align:center}
+select{background:var(--in);border:1px solid var(--line);border-radius:10px;padding:8px;color:inherit}
+.card.max{position:fixed;inset:0;z-index:45;border-radius:0;overflow:auto;display:flex;flex-direction:column;height:100dvh;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 14px}
+.card.max textarea{flex:1;min-height:0}.card.max #cv{width:min(100%,calc((100dvh - 150px)*1.6));margin:0 auto}
+#pf,#qm{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 24px}
+#pf.on{display:block}#pf .in{max-width:640px;margin:0 auto}#pf .opt{padding:16px;font-size:18px}
+#qm{background:rgba(5,10,25,.72);z-index:65}#qm.on{display:flex;align-items:center;justify-content:center}
+.warn{background:var(--bad);color:#fff;border-radius:12px;padding:12px;margin-bottom:12px}
+#qc{background:#fff;padding:14px;border-radius:14px;display:inline-block;margin:10px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;transition:transform .3s;z-index:80;max-width:90%;text-align:center}
 #toast.on{transform:translate(-50%,0)}
 #disp{position:fixed;inset:0;background:var(--bg);z-index:50;padding:32px;display:none;overflow:auto}
 #disp.on{display:block}
@@ -83,7 +91,8 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
 <main id="room" hidden>
 <div class="wrap">
  <div class="card row"><div><h3 id="rn"></h3><span class="muted" id="rs"></span></div><span class="sp"></span>
-  <button class="btn s sm" onclick="cp(location.href.split('#')[0]+'#'+rid,'Link copied')">🔗 Invite link</button>
+  <button class="btn s sm" onclick="showQR()">📱 QR code</button>
+  <button class="btn s sm" onclick="cp(inv(),'Link copied')">🔗 Invite link</button>
   <button class="btn r sm" onclick="location.href=location.pathname">Leave</button></div>
  <nav id="nav"></nav>
 
@@ -91,6 +100,7 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
   <div id="spot"></div>
   <div class="row" style="margin-bottom:10px"><h3>Board</h3><span class="pill" id="mode"></span><span class="sp"></span>
    <button class="btn s sm" onclick="cp($('#bt').value,'Text copied')">📋 Copy</button>
+   <button class="btn s sm mx" onclick="maxi(this)">⛶ Full</button>
    <button class="btn s sm" onclick="disp()">🖥 Display</button>
    <button class="btn s sm a" onclick="S.text='';sync()">Clear</button></div>
   <textarea id="bt" placeholder="Type or paste here. Everyone sees it live."></textarea>
@@ -98,7 +108,7 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
 
  <section class="tab" id="t-pen" hidden><div class="card">
   <div class="row" style="margin-bottom:10px"><h3>Writing pen</h3><span class="pill" id="pmode"></span><span class="sp"></span>
-   <button class="btn s sm" onclick="pcopy()">📋 Copy image</button><button class="btn s sm" onclick="pimg(b=>dl(b,rid+'-pen.png'))">⬇ Save</button>
+   <button class="btn s sm mx" onclick="maxi(this)">⛶ Full</button><button class="btn s sm" onclick="pcopy()">📋 Copy image</button><button class="btn s sm" onclick="pimg(b=>dl(b,rid+'-pen.png'))">⬇ Save</button>
    <button class="btn s sm a" onclick="pclear()">Clear</button></div>
   <div class="row" id="ptool" style="margin-bottom:10px">
    <button class="col on" style="background:#111827" data-c="#111827"></button><button class="col" style="background:#2563eb" data-c="#2563eb"></button><button class="col" style="background:#e11d48" data-c="#e11d48"></button><button class="col" style="background:#16a34a" data-c="#16a34a"></button><button class="col" style="background:#f59e0b" data-c="#f59e0b"></button>
@@ -119,10 +129,10 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
    <button class="btn" onclick="sendAns()" style="margin-top:10px">Send to teacher</button></div>
   <div id="af"></div></div></section>
 
- <section class="tab" id="t-poll" hidden><div class="card"><h3>Live poll</h3>
+ <section class="tab" id="t-poll" hidden><div class="card"><div class="row"><h3>Live poll</h3><span class="sp"></span><button class="btn s sm mx" onclick="maxi(this)">⛶ Full</button></div>
   <div class="a" style="margin:10px 0"><input type="text" id="pq" placeholder="Question"><textarea id="po" style="min-height:90px;margin-top:8px" placeholder="One option per line. Put * before the correct answer to make it a scored quiz."></textarea>
-  <div class="row" style="margin-top:8px"><button class="btn sm" onclick="mkPoll()">Start poll</button><button class="btn s sm" onclick="closePoll()">Close</button><button class="btn s sm" onclick="S.poll=null;sync()">Remove</button></div></div>
-  <div id="pl"></div></div></section>
+  <div class="row" style="margin-top:8px"><label class="row"><input type="checkbox" id="psec" checked style="width:20px;height:20px"> Full-screen secure mode</label><select id="plim"><option value="0">No time limit</option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></div><div class="row" style="margin-top:8px"><button class="btn sm" onclick="mkPoll()">Start poll</button><button class="btn s sm" onclick="closePoll()">Close &amp; PDF</button><button class="btn s sm" onclick="pdfReport()">📄 PDF report</button><button class="btn s sm" onclick="S.poll=null;sync()">Remove</button></div></div>
+  <div id="pl"></div><div id="pv" class="a" style="margin-top:14px"></div></div></section>
 
  <section class="tab" id="t-class" hidden><div class="card">
   <div class="a"><h3>Controls</h3>
@@ -130,16 +140,20 @@ nav{position:sticky;bottom:0;order:9;position:fixed;left:0;right:0;bottom:0;marg
    <div class="sw"><span>Students can write with the pen<br><small class="muted">Off = view and copy only</small></span><input type="checkbox" id="cpn" onchange="S.pen=this.checked;sync()"></div>
    <div class="sw"><span>Students can send answers</span><input type="checkbox" id="cw" onchange="S.write=this.checked;sync()"></div>
    <label class="l">Timer</label><div class="row"><button class="btn s sm" onclick="timer(1)">1 min</button><button class="btn s sm" onclick="timer(3)">3 min</button><button class="btn s sm" onclick="timer(5)">5 min</button><button class="btn s sm" onclick="timer(0)">Stop</button></div>
-   <label class="l">Activities</label><button class="btn s sm" onclick="pick()">🎲 Pick a student</button></div>
+   <label class="l">Activities</label><div class="row"><button class="btn s sm" onclick="pick()">🎲 Pick a student</button><button class="btn s sm" onclick="csv()">⬇ Attendance CSV</button><button class="btn s sm" onclick="RC={};render()">Reset reactions</button></div><div id="rt" class="row" style="margin-top:8px"></div></div>
   <div class="s"><h3>Take part</h3><div class="row" style="margin-top:8px"><button class="btn sm" onclick="sd({t:'hand'})">✋ Raise / lower hand</button>
    <button class="rx" onclick="sd({t:'react',e:'👍'})">👍</button><button class="rx" onclick="sd({t:'react',e:'👏'})">👏</button><button class="rx" onclick="sd({t:'react',e:'😕'})">😕</button><button class="rx" onclick="sd({t:'react',e:'💡'})">💡</button></div></div>
   <h3 style="margin-top:18px">In the room <span class="muted" id="pc"></span></h3><div id="pp"></div></div></section>
 </div></main>
 
+<div id="pf"><div class="in" id="pfc"></div></div>
+<div id="qm" onclick="if(event.target==this)this.classList.remove('on')"><div class="card" style="text-align:center;max-width:340px"><h3>Scan to join</h3><div id="qc"></div><p class="muted" style="margin:0 0 12px">Room ID<br><b id="qid" style="font-size:26px;color:var(--ink)"></b></p><button class="btn" onclick="cp(inv(),'Link copied')">Copy link</button> <button class="btn s" onclick="$('#qm').classList.remove('on')">Close</button></div></div>
 <div id="disp"><button class="btn s" onclick="disp()">Close</button><pre id="dp"></pre></div>
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -182,7 +196,7 @@ function enter(){$('#home').hidden=1;$('#room').hidden=0;$('#rn').textContent='R
  $$('.a').forEach(e=>e.hidden=!isAdmin);$$('div.s').forEach(e=>e.hidden=!!isAdmin);
  const tabs=[['board','📝','Board'],['pen','🖊️','Pen'],['files','📁','Files'],['write','✍️',isAdmin?'Answers':'Write'],['poll','📊','Poll'],['class','👥','Class']];
  $('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join('');go('board');render();
- if(isAdmin)toast('Room is live. Share the ID: '+rid)}
+ if(isAdmin){toast('Room is live');showQR()}}
 function go(t){tabNow=t;$$('.tab').forEach(x=>x.hidden=x.id!='t-'+t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
 function pack(){const l=S.tend>Date.now()?Math.round((S.tend-Date.now())/1000):0;const q=S.poll&&S.poll.open?{...S.poll,ans:-1}:S.poll;return{...S,poll:q,tend:0,left:l}}
 function sync(skip){render();bc({t:'s',s:pack()},skip)}
@@ -191,15 +205,16 @@ async function sendFile(id,buf,dst){const u=new Uint8Array(buf),N=36000,n=Math.c
   const m={t:'fc',id,i,n,d:btoa(b)};dst?to(dst,m):bc(m);if(i%6==5)await new Promise(r=>setTimeout(r,80))}}
 async function sendPen(id){for(let i=0;i<PEN.length||i==0;i+=400){to(id,{t:'pall',a:PEN.slice(i,i+400),r:i==0});await new Promise(r=>setTimeout(r,40))}}
 function onAdmin(d){const id=d.f;if(!id)return;let p=S.people.find(x=>x.id==id);
- if(d.t=='join'){const nw=!p;if(nw){p={id,name:String(d.n).slice(0,24),muted:0,hand:0,score:0};S.people.push(p);toast(p.name+' joined')}
+ if(d.t=='join'){const nw=!p;if(nw){p={id,name:String(d.n).slice(0,24),muted:0,hand:0,score:0};S.people.push(p);ALLP[id]={n:p.name,at:Date.now()};toast(p.name+' joined')}
   to(id,{t:'s',s:pack(),you:1});if(nw){sync();(async()=>{for(const f of S.files)if(FILES[f.id])await sendFile(f.id,FILES[f.id],id);sendPen(id)})()}return}
  if(!p)return;
  if(d.t=='bye'){S.people=S.people.filter(x=>x.id!=id);sync()}
  else if(d.t=='text'&&S.edit&&!p.muted){S.text=String(d.v).slice(0,50000);sync(id)}
  else if(d.t=='ans'&&S.write&&!p.muted){ANS.unshift({n:p.name,v:String(d.v).slice(0,5000)});render();toast('New answer from '+p.name)}
- else if(d.t=='vote'&&S.poll&&S.poll.open){S.poll.votes[id]=d.i;sync()}
+ else if(d.t=='vote'&&S.poll&&S.poll.open&&!(S.poll.secure&&S.poll.votes[id]!==undefined)){S.poll.votes[id]=d.i;VT[id]=Date.now();sync()}
+ else if(d.t=='viol'&&S.poll&&S.poll.open){(VIOL[id]=VIOL[id]||[]).push({k:String(d.k).slice(0,40),t:Date.now()});toast('⚠ '+p.name+': '+d.k);render()}
  else if(d.t=='hand'){p.hand=!p.hand;if(p.hand)toast('✋ '+p.name+' raised a hand');sync()}
- else if(d.t=='react'){const m=d.e+' '+p.name;toast(m);bc({t:'ev',m})}
+ else if(d.t=='react'){const m=d.e+' '+p.name;RC[d.e]=(RC[d.e]||0)+1;toast(m);bc({t:'ev',m});render()}
  else if(d.t=='segs'&&S.pen&&!p.muted&&Array.isArray(d.a)){d.a.forEach(dseg);PEN.push(...d.a);if(PEN.length>6000)PEN.splice(0,PEN.length-6000);bc({t:'segs',a:d.a},id)}}
 function onStu(d){if(d.sk==myid&&d.t!='s')return;
  if(d.t=='s'){if(d.sk==myid)d.s.text=S.text;S=d.s;S.tend=d.s.left?Date.now()+d.s.left*1000:0;if(!S.files.length)FILES={};if(d.you&&!joined){joined=1;enter()}else if(joined)render()}
@@ -227,12 +242,14 @@ const kb=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
 function sendAns(){const v=$('#wt').value.trim();if(!v)return;sd({t:'ans',v});$('#wt').value='';toast('Sent to teacher')}
 function spot(i){S.spot={n:ANS[i].n,v:ANS[i].v};sync();go('board')}
 function mkPoll(){const q=$('#pq').value.trim();let ans=-1;const o=$('#po').value.split('\n').map(x=>x.trim()).filter(Boolean).map((x,i)=>{if(x[0]=='*'){ans=i;return x.slice(1).trim()}return x});if(!q||o.length<2)return toast('Add a question and at least 2 options');
- S.poll={q,opts:o.slice(0,8),votes:{},open:1,ans};sync()}
-function closePoll(){const pl=S.poll;if(!pl||!pl.open)return;pl.open=0;if(pl.ans>=0){S.people.forEach(p=>{if(pl.votes[p.id]==pl.ans)p.score=(p.score||0)+10});toast('Quiz closed. Correct answers earn 10 points')}sync()}
+ const lim=+$('#plim').value;S.poll={id:rnd(),q,opts:o.slice(0,8),votes:{},open:1,ans,secure:$('#psec').checked,limit:lim};VIOL={};VT={};PST=Date.now();if(lim)S.tend=Date.now()+lim*1000;sync()}
+function closePoll(){const pl=S.poll;if(!pl||!pl.open)return;pl.open=0;if(pl.limit)S.tend=0;
+ if(pl.ans>=0)S.people.forEach(p=>{if(pl.votes[p.id]==pl.ans)p.score=(p.score||0)+10});
+ REP={pl:JSON.parse(JSON.stringify(pl)),start:PST,end:Date.now(),viol:JSON.parse(JSON.stringify(VIOL)),vt:{...VT}};sync();pdfReport()}
 function pick(){if(!S.people.length)return toast('No students yet');const p=S.people[Math.floor(Math.random()*S.people.length)],m='🎯 '+p.name+', you are up!';toast(m);bc({t:'ev',m})}
 function vote(i){sd({t:'vote',i})}
 function timer(m){S.tend=m?Date.now()+m*60000:0;sync()}
-let tw=0;setInterval(()=>{const l=S.tend-Date.now();$('#tmw').hidden=!(l>0);if(l>0){tw=1;const s=Math.round(l/1000);$('#tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}else if(tw){tw=0;toast('⏱ Time is up!')}},500);
+let tw=0;setInterval(()=>{const l=S.tend-Date.now();if(isAdmin&&S.poll&&S.poll.open&&S.poll.limit&&S.tend&&l<=0)closePoll();const pt=$('#pft');if(pt)pt.textContent=l>0?'⏱ '+Math.floor(l/60000)+':'+String(Math.round(l/1000)%60).padStart(2,'0'):'';$('#tmw').hidden=!(l>0);if(l>0){tw=1;const s=Math.round(l/1000);$('#tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}else if(tw){tw=0;toast('⏱ Time is up!')}},500);
 /* pen */
 const cv=$('#cv'),cx=cv.getContext('2d');let PEN=[],pc='#111827',pw=4,pdown=0,last;
 function dseg(s){cx.save();cx.globalCompositeOperation=s.c=='e'?'destination-out':'source-over';cx.strokeStyle=s.c;cx.lineWidth=s.c=='e'?s.w*4:s.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();cx.moveTo(s.a*1000,s.b*625);cx.lineTo(s.x*1000,s.y*625);cx.stroke();cx.restore()}
@@ -246,6 +263,64 @@ $('#ptool').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 function pclear(){PEN=[];cx.clearRect(0,0,1000,625);bc({t:'pclr'})}
 function pimg(cb){const t=document.createElement('canvas');t.width=1000;t.height=625;const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,625);x.drawImage(cv,0,0);t.toBlob(cb)}
 function pcopy(){pimg(b=>{try{navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(()=>toast('Image copied'))}catch(e){dl(b,rid+'-pen.png');toast('Copy not supported here. Saved instead.')}})}
+/* full screen, QR, secure poll, PDF */
+const inv=()=>location.href.split('#')[0]+'#'+rid;
+let ALLP={},VIOL={},VT={},RC={},REP=null,PST=0,pst=0,pdis=0,vn=0,vwarn=0,lastV=0;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const FSOK=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+function enterFS(el){const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)try{const x=f.call(el);x&&x.catch&&x.catch(()=>{})}catch(e){}}
+function exitFS(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&fsEl())try{f.call(document)}catch(e){}}
+function maxi(b){const c=b.closest('.card'),on=c.classList.toggle('max');b.textContent=on?'✕ Exit':'⛶ Full';on?enterFS(c):exitFS()}
+function showQR(){if(location.protocol=='file:')toast('Put this file online so phones can open the link');$('#qid').textContent=rid;const q=$('#qc');q.innerHTML='';
+ try{new QRCode(q,{text:inv(),width:230,height:230,correctLevel:QRCode.CorrectLevel.M})}catch(e){q.textContent=inv()}$('#qm').classList.add('on')}
+const watch=()=>!isAdmin&&S.poll&&S.poll.open&&S.poll.secure&&pst==S.poll.id;
+function viol(k){const n=Date.now();if(!watch()||n-lastV<1500)return;lastV=n;vn++;vwarn=1;sd({t:'viol',k});render()}
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{if(fsEl())return;
+ $$('.card.max').forEach(c=>{c.classList.remove('max');const b=c.querySelector('.mx');if(b)b.textContent='⛶ Full'});if(FSOK)viol('Exited full screen')}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)viol('Switched tab or app')});
+addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus())viol('Window lost focus')},300));
+function pstart(){pst=S.poll.id;vn=0;vwarn=0;if(FSOK)enterFS(document.documentElement);render()}
+function pback(){vwarn=0;if(FSOK)enterFS(document.documentElement);render()}
+function pdone(){pdis=S.poll.id;exitFS();render()}
+function optsHtml(pl,lock){const v=Object.values(pl.votes),t=v.length,mine=pl.votes[myid],hide=lock&&pl.open;
+ return pl.opts.map((o,i)=>{const c=v.filter(x=>x==i).length;return `<button class="opt ${mine===i?'me':''}" ${isAdmin||!pl.open||(lock&&mine!==undefined)?'disabled':''} onclick="vote(${i})">${hide?'':`<i style="width:${t?c/t*100:0}%"></i>`}<span>${esc(o)}${!pl.open&&pl.ans==i?' ✅':''}</span>${hide?'':`<b>${c}</b>`}</button>`}).join('')}
+function extra(){const pl=S.poll;let show=0,h='';
+ if(!isAdmin&&pl&&pl.secure&&pdis!=pl.id){show=1;const mine=pl.votes[myid];
+  if(pl.open&&pst!=pl.id)h=`<h2>${esc(pl.q)}</h2><p class="muted">This poll opens in full screen. Leaving it, or switching to another tab or app, is recorded as a violation and your teacher is told.</p><button class="btn" onclick="pstart()">Start poll</button>`;
+  else if(pl.open)h=(vwarn?`<div class="warn"><b>⚠ Violation recorded</b><br>You left the poll screen. Your teacher has been notified.<br><button class="btn s sm" style="margin-top:8px" onclick="pback()">Return to full screen</button></div>`:'')+`<div class="row"><span class="pill">⚠ ${vn} violation${vn==1?'':'s'}</span><span class="sp"></span><span class="pill" id="pft"></span></div><h2 style="margin:14px 0">${esc(pl.q)}</h2>${optsHtml(pl,1)}${mine!==undefined?'<p class="muted">Answer sent. Wait for your teacher to close the poll.</p>':''}`;
+  else h=`<h2>${esc(pl.q)}</h2><p><b>${mine===undefined?'You did not answer.':pl.ans<0?'Your answer was recorded.':mine==pl.ans?'✅ Correct! +10 points':'❌ Not correct. The answer is marked ✅.'}</b></p>${optsHtml(pl,1)}<button class="btn" style="margin-top:10px" onclick="pdone()">Close</button>`}
+ if(!pl&&pst){pst=0;exitFS()}
+ $('#pf').classList.toggle('on',!!show);if(show)$('#pfc').innerHTML=h;
+ if(isAdmin){const ks=Object.keys(VIOL);$('#pv').innerHTML=ks.length?'<h3>Violations</h3>'+ks.map(id=>`<div class="item"><span>⚠</span><span class="n">${esc((ALLP[id]||{}).n||'?')}<br><small class="muted">${esc(VIOL[id].map(v=>v.k).join(', '))}</small></span><b>${VIOL[id].length}</b></div>`).join(''):'';
+  $('#rt').innerHTML=Object.keys(RC).map(e=>`<span class="pill">${e} ${RC[e]}</span>`).join(' ')||'<span class="muted">No reactions yet</span>'}}
+function csv(){const rows=[['Name','Joined at','Points','Status']];Object.keys(ALLP).forEach(id=>{const q=S.people.find(x=>x.id==id);rows.push([ALLP[id].n,new Date(ALLP[id].at).toLocaleTimeString(),q?q.score||0:0,q?'Present':'Left'])});
+ dl(new Blob([rows.map(x=>x.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}),rid+'-attendance.csv')}
+function pdfBuild(){const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),W=210,M=14,pl=REP.pl,L=x=>String(x).replace(/[^\x20-\xFF]/g,'?');
+ const ids=Object.keys(ALLP),vs=pl.votes,tot=ids.length,resp=ids.filter(i=>vs[i]!==undefined).length,quiz=pl.ans>=0,cor=ids.filter(i=>vs[i]===pl.ans).length;
+ const cn=pl.opts.map((o,i)=>ids.filter(x=>vs[x]===i).length),nv=ids.reduce((a,i)=>a+(REP.viol[i]||[]).length,0),pc=n=>resp?Math.round(n/resp*100):0;
+ const top=resp?L(pl.opts[cn.indexOf(Math.max(...cn))]).slice(0,13):'-';let y=46;
+ const need=h=>{if(y+h>282){d.addPage();y=20}};
+ const sec=t=>{need(16);d.setFont('helvetica','bold');d.setFontSize(12);d.setTextColor(37,99,235);d.text(t,M,y);d.setDrawColor(221,228,240);d.line(M,y+2,W-M,y+2);y+=9;d.setTextColor(20,33,61)};
+ d.setFillColor(37,99,235);d.rect(0,0,W,36,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(22);d.text('Poll Report',M,17);
+ d.setFont('helvetica','normal');d.setFontSize(10);d.text(L('ClassCast  |  Room '+rid),M,27);d.text(new Date(REP.end).toLocaleString(),W-M,27,{align:'right'});
+ d.setTextColor(93,107,134);d.setFontSize(9);d.text('Question',M,y);y+=6;d.setTextColor(20,33,61);d.setFont('helvetica','bold');d.setFontSize(14);const ql=d.splitTextToSize(L(pl.q),W-2*M);d.text(ql,M,y);y+=ql.length*6+1;
+ d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(93,107,134);d.text(L((quiz?'Scored quiz':'Opinion poll')+'   |   '+(pl.secure?'Full-screen secure mode':'Standard mode')+'   |   Open for '+Math.max(1,Math.round((REP.end-REP.start)/1000))+' s'),M,y);y+=8;
+ const tl=[['Participants',tot],['Responses',resp+' ('+(tot?Math.round(resp/tot*100):0)+'%)'],[quiz?'Correct answers':'Top choice',quiz?cor+' ('+pc(cor)+'%)':top],['Violations',nv]],bw=(W-2*M-9)/4;
+ tl.forEach((t,i)=>{const x=M+i*(bw+3);d.setFillColor(240,244,252);d.roundedRect(x,y,bw,20,2,2,'F');d.setTextColor(37,99,235);d.setFont('helvetica','bold');d.setFontSize(12);d.text(L(String(t[1])),x+4,y+10);d.setTextColor(93,107,134);d.setFont('helvetica','normal');d.setFontSize(8);d.text(t[0],x+4,y+16)});y+=30;
+ sec('Results by option');
+ pl.opts.forEach((o,i)=>{need(9);const ok=quiz&&pl.ans==i,f=cn[i]/(resp||1);d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(20,33,61);d.text(L((i+1)+'. '+o+(ok?'  (correct)':'')).slice(0,48),M,y);
+  d.setFillColor(226,232,243);d.rect(M+88,y-3.5,62,4.5,'F');ok?d.setFillColor(22,163,74):d.setFillColor(37,99,235);if(f)d.rect(M+88,y-3.5,62*f,4.5,'F');d.text(cn[i]+' ('+pc(cn[i])+'%)',W-M,y,{align:'right'});y+=8});y+=4;
+ sec('Participants');const cols=[['Name',52],['Answer',52],['Result',26],['Points',16],['Time (s)',18],['Violations',18]];
+ const hd=()=>{d.setFillColor(20,33,61);d.rect(M,y-5,W-2*M,7.5,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(9);let x=M+2;cols.forEach(c=>{d.text(c[0],x,y);x+=c[1]});y+=7;d.setFont('helvetica','normal')};
+ hd();ids.forEach((id,k)=>{if(y>278){d.addPage();y=20;hd()}const a=vs[id],v=(REP.viol[id]||[]).length,res=a===undefined?'No answer':!quiz?'Answered':a===pl.ans?'Correct':'Wrong';
+  if(k%2==0){d.setFillColor(246,248,252);d.rect(M,y-4.5,W-2*M,7,'F')}
+  const row=[ALLP[id].n.slice(0,24),a===undefined?'-':pl.opts[a].slice(0,26),res,quiz&&a===pl.ans?10:0,REP.vt[id]?Math.max(0,Math.round((REP.vt[id]-REP.start)/1000)):'-',v];
+  let x=M+2;row.forEach((c,j)=>{d.setTextColor(j==2&&res=='Correct'?22:j==2&&res=='Wrong'||(j==5&&v)?225:20,j==2&&res=='Correct'?163:j==2&&res=='Wrong'||(j==5&&v)?29:33,j==2&&res=='Correct'?74:j==2&&res=='Wrong'||(j==5&&v)?72:61);d.text(L(String(c)),x,y);x+=cols[j][1]});y+=7});y+=6;
+ if(nv){sec('Violation log');d.setFontSize(9);ids.forEach(id=>(REP.viol[id]||[]).forEach(v=>{need(7);d.setTextColor(20,33,61);d.text(new Date(v.t).toLocaleTimeString(),M,y);d.text(L(ALLP[id].n).slice(0,26),M+30,y);d.setTextColor(225,29,72);d.text(L(v.k),M+85,y);y+=6}))}
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(140,150,170);d.text('Generated by ClassCast  |  Page '+i+' of '+n,W/2,291,{align:'center'})}
+ return d}
+function pdfReport(){if(!REP)return toast('Close a poll first. Then its report is ready.');if(!window.jspdf)return toast('PDF library did not load. Check the internet.');
+ pdfBuild().save('poll-report-'+rid+'-'+new Date().toISOString().slice(0,10)+'.pdf');toast('PDF report downloaded')}
 /* render */
 function render(){
  const me=S.people.find(p=>p.id==(myid)),muted=me&&me.muted,canEdit=isAdmin||(S.edit&&!muted);
@@ -272,8 +347,10 @@ function render(){
   return `<button class="opt ${mine===i?'me':''}" ${isAdmin||!pl.open?'disabled':''} onclick="vote(${i})"><i style="width:${t?c/t*100:0}%"></i><span>${esc(o)}${!pl.open&&pl.ans==i?' ✅':''}</span><b>${c}</b></button>`}).join('')})():'<p class="muted">No poll running.</p>';
  /* people */
  $('#pc').textContent='('+S.people.length+')';
- $('#pp').innerHTML=S.people.length?[...S.people].sort((a,b)=>(b.score||0)-(a.score||0)).map(p=>`<div class="item"><span>${p.hand?'✋':'🙂'}</span><span class="n">${esc(p.name)}${p.id==(myid)?' (you)':''}${p.score?` <small class="muted">· ${p.score} pts</small>`:''}${p.muted?' <small class="muted">· writing off</small>':''}</span>${isAdmin?`<button class="btn s sm" onclick="mute('${p.id}')">${p.muted?'Allow writing':'Mute'}</button>`:''}</div>`).join(''):'<p class="muted">Waiting for students. Share the room ID.</p>'}
+ $('#pp').innerHTML=S.people.length?[...S.people].sort((a,b)=>(b.score||0)-(a.score||0)).map(p=>`<div class="item"><span>${p.hand?'✋':'🙂'}</span><span class="n">${esc(p.name)}${p.id==(myid)?' (you)':''}${p.score?` <small class="muted">· ${p.score} pts</small>`:''}${p.muted?' <small class="muted">· writing off</small>':''}</span>${isAdmin?`<button class="btn s sm" onclick="mute('${p.id}')">${p.muted?'Allow writing':'Mute'}</button>`:''}</div>`).join(''):'<p class="muted">Waiting for students. Share the room ID.</p>';extra()}
 function mute(id){const p=S.people.find(x=>x.id==id);p.muted=p.muted?0:1;sync()}
 </script>
 </body>
 </html>
+
+                      
