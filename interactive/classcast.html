@@ -143,13 +143,19 @@ theme(st||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('#th').onclick=()=>theme(document.documentElement.dataset.t=='dark'?'light':'dark');
 if(location.hash)$('#jid').value=clean(location.hash.slice(1));
 /* networking */
+const CFG={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
+ {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 function host(){rid=clean($('#hid').value)||Math.random().toString(36).slice(2,8);isAdmin=1;name='Host';
- peer=new Peer('clsroom-'+rid);peer.on('open',enter);
+ peer=new Peer('clsroom-'+rid,CFG);peer.on('open',enter);
+ peer.on('disconnected',()=>{toast('Reconnecting to server…');peer.reconnect()});
  peer.on('error',e=>toast(e.type=='unavailable-id'?'That room ID is taken. Try another.':'Connection problem: '+e.type));
  peer.on('connection',c=>{c.on('data',d=>onAdmin(c,d));c.on('close',()=>{S.people=S.people.filter(p=>p.id!=c.peer);delete conns[c.peer];sync()})})}
 function join(){rid=clean($('#jid').value);name=$('#jname').value.trim();if(!rid||!name)return toast('Enter the room ID and your name');
- peer=new Peer();peer.on('open',()=>{conn=peer.connect('clsroom-'+rid,{reliable:true});
-  conn.on('open',()=>{conn.send({t:'join',n:name});enter()});conn.on('data',onStu);
+ if(peer)try{peer.destroy()}catch(e){}
+ toast('Connecting…');let done=0;
+ const to=setTimeout(()=>{if(!done)toast('Could not connect. Ask the host to keep the page open, then try again.')},20000);
+ peer=new Peer(CFG);peer.on('open',()=>{conn=peer.connect('clsroom-'+rid,{reliable:true});
+  conn.on('open',()=>{done=1;clearTimeout(to);conn.send({t:'join',n:name});enter()});conn.on('data',onStu);
   conn.on('close',()=>{toast('The class has ended');setTimeout(()=>location.href=location.pathname,1800)})});
  peer.on('error',e=>toast(e.type=='peer-unavailable'?'Room not found. Check the ID.':'Connection problem: '+e.type))}
 function enter(){$('#home').hidden=1;$('#room').hidden=0;$('#rn').textContent='Room: '+rid;
