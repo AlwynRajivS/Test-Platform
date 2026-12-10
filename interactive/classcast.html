@@ -48,7 +48,7 @@ nav button.on{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;bo
 .sw input{width:22px;height:22px;accent-color:var(--a)}
 label.l{font-weight:700;display:block;margin:10px 0 6px}
 .muted{color:var(--mut)}
-#cv,#mc{width:100%;max-width:calc(80dvh*var(--ar,.5));margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair;display:block}.col{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.col.on{box-shadow:0 0 0 3px var(--a)}
+#cv,#mc{width:100%;max-width:calc((100dvh - 190px)*var(--ar,.5));margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair;display:block}.col{width:30px;height:30px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.col.on{box-shadow:0 0 0 3px var(--a)}
 select{background:var(--in);border:1px solid var(--line);border-radius:10px;padding:8px;color:inherit}
 .card.max{position:fixed;inset:0;z-index:45;border-radius:0;overflow:auto;display:flex;flex-direction:column;height:100dvh;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 14px}
 .card.max textarea{flex:1;min-height:0}.card.max .cvw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.card.max #cv,.card.max #mc{max-width:100%;max-height:100%;width:auto;height:auto;margin:0}.card.max h3,.card.max .muted{display:none}.card.max{padding:calc(6px + env(safe-area-inset-top,0px)) 6px 6px}.card.max #simg{flex:1;min-height:0;object-fit:contain}
@@ -157,7 +157,7 @@ Put * before a correct answer to score it."></textarea>
   <div class="a"><h3>Controls</h3>
    <div class="sw"><span>Everyone can edit the board<br><small class="muted">Off = copy only</small></span><input type="checkbox" id="ce" onchange="S.edit=this.checked;sync()"></div>
    <div class="sw"><span>Students can write with the pen<br><small class="muted">Off = view and copy only</small></span><input type="checkbox" id="cpn" onchange="S.pen=this.checked;sync()"></div>
-   <div class="sw"><span>Class board shape<br><small class="muted">Changing it clears the board</small></span><select id="bshape" onchange="setBd(this.value)"><option value="p">Portrait (phones)</option><option value="l">Landscape (projector)</option></select></div>
+   <div class="sw"><span>Class board shape<br><small class="muted">Changing it clears the board</small></span><select id="bshape" onchange="setBd(this.value)"><option value="p">Portrait (phones)</option><option value="l">Wide (desktop / projector)</option></select></div>
    <div class="sw"><span>Students have a private "My board"</span><input type="checkbox" id="cm" onchange="S.mine=this.checked;sync()"></div>
    <div class="sw"><span>Allow all students to share screen or camera<br><small class="muted">You can still block or allow each student in the Students tab</small></span><input type="checkbox" id="css" onchange="S.sshare=this.checked;S.people.forEach(p=>{delete p.scr;if(!okShare(p))p.sharing=0});sync()"></div>
    <div class="sw"><span>Students can send answers</span><input type="checkbox" id="cw" onchange="S.write=this.checked;sync()"></div>
@@ -206,7 +206,7 @@ function pub(t,o,q){if(mq)mq.publish(t,JSON.stringify(o),{qos:q===undefined?1:q}
 function bc(o,skip){pub(TP+'/down',skip?{...o,sk:skip}:o)}
 function to(id,o){pub(TP+'/to/'+id,o)}
 function sd(o){pub(TP+'/up',{...o,f:myid})}
-function host(){rid=clean($('#hid').value)||rnd().slice(0,6);isAdmin=1;name='Host';TP='cc1/'+rid;
+function host(){rid=clean($('#hid').value)||rnd().slice(0,6);isAdmin=1;name='Host';TP='cc1/'+rid;S.bd=matchMedia('(min-width:900px)').matches?'l':'p';setShape(S.bd);
  link(()=>mq.subscribe([TP+'/up',TP+'/ss/+'],{qos:1},()=>enter()),{topic:TP+'/down',payload:JSON.stringify({t:'end'}),qos:1})}
 function join(){rid=clean($('#jid').value);name=$('#jname').value.trim();if(!rid||!name)return toast('Enter the room ID and your name');
  TP='cc1/'+rid;toast('Connecting…');let tries=0;
@@ -220,7 +220,7 @@ function enter(){$('#home').hidden=1;$('#room').hidden=0;$('#rn').textContent='R
  const tabs=[['board','📝','Board'],['pen','🖊️','Pen'],isAdmin?['stu','🧑‍🎓','Students']:['mine','📓','My board'],['files','📁','Files'],['write','✍️',isAdmin?'Answers':'Write'],['poll','📊','Poll'],['scr','🖥️','Screen'],['class','👥','Class']];
  $('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join('');go('board');render();
  if(isAdmin){toast('Room is live');showQR()}}
-function go(t){tabNow=t;if(t=='mine')fitMine();if(t=='stu')renderTiles();if(innerWidth<=640&&(t=='pen'||t=='mine')){const b=$('#t-'+t+' .mx');if(b&&!b.closest('.card').classList.contains('max'))maxi(b);if(t=='pen'&&S.bd=='l'&&innerHeight>innerWidth)toast('Rotate your phone to use the wide board')}
+function go(t){tabNow=t;$('#room .wrap').style.maxWidth=(t=='pen'||t=='mine'||t=='scr')?'none':'';if(t=='mine')fitMine();if(t=='stu')renderTiles();if(innerWidth<=640&&(t=='pen'||t=='mine')){const b=$('#t-'+t+' .mx');if(b&&!b.closest('.card').classList.contains('max'))maxi(b);if(t=='pen'&&S.bd=='l'&&innerHeight>innerWidth)toast('Rotate your phone to use the wide board')}
  $$('.tab').forEach(x=>x.hidden=x.id!='t-'+t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
 function pack(){const l=S.tend>Date.now()?Math.round((S.tend-Date.now())/1000):0;const q=S.poll&&S.poll.open?{...S.poll,ans:-1}:S.poll;return{...S,poll:q,tend:0,left:l}}
 function sync(skip){render();bc({t:'s',s:pack()},skip)}
@@ -290,7 +290,7 @@ let tw=0;setInterval(()=>{const l=S.tend-Date.now();if(isAdmin&&S.poll&&S.poll.o
 /* pen */
 const cv=$('#cv'),cx=cv.getContext('2d');let PEN=[],pc='#111827',pw=4,pdown=0,last;
 function dseg(s,g,H){g=g||cx;H=H||cv.height;g.save();g.globalCompositeOperation=s.c=='e'?'destination-out':'source-over';g.strokeStyle=s.c;g.lineWidth=s.c=='e'?s.w*4:s.w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(s.a*1000,s.b*H);g.lineTo(s.x*1000,s.y*H);g.stroke();g.restore()}
-function setShape(sh){const h=sh=='l'?625:2000;if(cv.height!=h)cv.height=h;cv.style.aspectRatio='1000/'+h;cv.style.setProperty('--ar',1000/h);cv.dataset.sh=sh;setTimeout(fitCv,0)}
+function setShape(sh){const h=sh=='l'?560:2000;if(cv.height!=h)cv.height=h;cv.style.aspectRatio='1000/'+h;cv.style.setProperty('--ar',1000/h);cv.dataset.sh=sh;setTimeout(fitCv,0)}
 function setBd(v){S.bd=v;PEN=[];setShape(v);sync();bc({t:'pclr'})}
 setShape('p');
 function canPen(){const m=S.people.find(p=>p.id==(myid));return isAdmin||(S.pen&&!(m&&m.muted))}
