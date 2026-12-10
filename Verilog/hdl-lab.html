@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verilog HDL Lab</title>
+<meta name="claude:search" content="An interactive Verilog and VHDL classroom: lessons from basic to advanced, a browser Verilog simulator with multi-file projects and error messages, practice problems, projects, and a live timed challenge with a secure full-screen leaderboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#14213d;--mut:#5d6b86;--line:#dde4f0;--a:#2563eb;--b:#06b6d4;--ok:#16a34a;--bad:#e11d48;--in:#f7f9fd;--code:#0f172a;--cf:#e2e8f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--card:#131c30;--ink:#e8eefc;--mut:#9aaacb;--line:#243251;--a:#5b8cff;--in:#0f172a}}
+:root[data-theme=dark]{--bg:#0b1220;--card:#131c30;--ink:#e8eefc;--mut:#9aaacb;--line:#243251;--a:#5b8cff;--in:#0f172a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.w{max-width:900px;margin:0 auto;padding:10px 12px 80px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.top h1{font-size:19px;margin:0;flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.btn{border:0;background:linear-gradient(120deg,var(--a),var(--b));color:#fff;padding:8px 13px;border-radius:10px;font-weight:700;cursor:pointer}
+.btn.s{background:var(--in);color:var(--ink);border:1px solid var(--line)}.btn.r{background:var(--bad)}.btn:disabled{opacity:.4}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;border:0;background:none;padding:6px 2px;border-radius:10px;color:var(--mut);font-size:12px;cursor:pointer}nav button.on{background:var(--a);color:#fff;font-weight:700}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--in);border:1px solid var(--line);color:var(--mut)}
+.L1{color:var(--ok)}.L2{color:#d97706}.L3{color:var(--bad)}
+pre,textarea.ed{font:13px/1.45 ui-monospace,Menlo,monospace}
+pre{background:var(--code);color:var(--cf);padding:10px;border-radius:10px;overflow-x:auto;margin:8px 0;white-space:pre}
+textarea.ed{width:100%;min-height:260px;background:var(--code);color:var(--cf);border:1px solid var(--line);border-radius:10px;padding:10px;tab-size:2;resize:vertical}
+input[type=text],input:not([type]),select{background:var(--in);border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-width:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.sp{flex:1}
+.ft{border:1px solid var(--line);background:var(--in);padding:5px 10px;border-radius:9px 9px 0 0;cursor:pointer;font-size:13px}.ft.on{background:var(--a);color:#fff}
+.err{color:#fb7185}.okc{color:#4ade80}.mut{color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--line);padding:4px 7px;text-align:center}
+.bar{height:8px;background:var(--in);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b))}
+body.sec #lab{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 20px}
+body.sec nav,body.sec .top{display:none}
+#warn{background:var(--bad);color:#fff;padding:10px;border-radius:10px;margin-bottom:8px}
+[hidden]{display:none!important}
+
+:root{--bg:#ede9fe;--card:#f6f1ff;--slide:#fbf8ff;--ink:#1a0c36;--mut:#45356e;--line:#c9b6f5;--a:#6d28d9;--b:#ec4899;--in:#fff;--g2:#ec4899;--g3:#f5a623}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#080318;--card:#21104a;--slide:#160a36;--ink:#f8f5ff;--mut:#cbbdf2;--line:#3e2582;--a:#9d74ff;--in:#12082e}}
+:root[data-theme=dark]{--bg:#080318;--card:#21104a;--slide:#160a36;--ink:#f8f5ff;--mut:#cbbdf2;--line:#3e2582;--a:#9d74ff;--in:#12082e}
+:root[data-pal=ocean]{--a:#0369a1;--b:#14b8a6;--g2:#14b8a6}:root[data-pal=sunset]{--a:#c2410c;--b:#e11d48;--g2:#e11d48}
+body{font-family:"Times New Roman",Times,Georgia,serif;font-size:17px;background:radial-gradient(900px 500px at 8% -10%,#8b5cf633,transparent),radial-gradient(800px 500px at 100% 0,#ec489933,transparent),var(--bg)}
+.btn{background:linear-gradient(135deg,var(--a),var(--b));font-family:inherit}.btn.s{background:var(--in)}
+.card{box-shadow:0 6px 22px #6d28d922}h1,h2{font-weight:800}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:12px;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,var(--a),var(--b),var(--g3)) 1}.hd h1{margin:0;color:var(--a)}
+.bd{font-size:13px;padding:2px 12px;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--b));color:#fff;font-weight:700}.bd.lv1{background:#16a34a}.bd.lv2{background:#d97706}.bd.lv3{background:#e11d48}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.cols.p{grid-template-columns:1fr}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+#wv{white-space:normal;background:transparent;padding:0}#slides input[type=range],#wv input[type=range]{accent-color:var(--a)}
+
+.pop{position:fixed;right:10px;bottom:84px;width:min(94vw,540px);z-index:70;background:var(--card);border:2px solid var(--a);border-radius:14px;box-shadow:0 12px 40px #0007;overflow:hidden;resize:both}
+.pop .ph{display:flex;align-items:center;gap:6px;padding:6px 10px;background:linear-gradient(90deg,var(--a),var(--b));color:#fff;cursor:move;touch-action:none}.pop .ph button{border:0;background:#fff3;color:#fff;border-radius:8px;padding:3px 8px;cursor:pointer}
+.pop .bt{display:flex;gap:8px;align-items:center;padding:6px 10px}.pop .bt i{width:24px;height:24px;border-radius:50%;cursor:pointer;display:inline-block}.pop .bt span{cursor:pointer;padding:2px 8px;border:1px solid var(--line);border-radius:8px}
+.pop canvas{width:100%;display:block;background:#fff;touch-action:none}
+body.pres .top,body.pres nav,body.pres #slides>.row{display:none}body.pres .w{padding:4px 6px 70px;max-width:none}
+#pbar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:80;display:flex;gap:6px;align-items:center;background:#000b;color:#fff;padding:6px 10px;border-radius:99px}#pbar button{border:0;background:#fff2;color:#fff;border-radius:99px;padding:5px 11px;font-size:16px;cursor:pointer}
+#las{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(#ff2d55,#ff2d5500 70%);pointer-events:none;z-index:95}
+body.pres.rot #slides{position:fixed;top:0;left:100vw;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg);z-index:60;background:var(--bg);overflow:hidden;padding:0}
+body.pres.rot #pbar{transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top"><h1>⚡ HDL Lab</h1><select id="lang" aria-label="Language"><option value="v">Verilog</option></select><button class="btn s" id="thm">🌓</button></div>
+<div id="learn" hidden></div>
+<div id="slides" hidden></div>
+<div id="lab" hidden></div>
+<div id="prac" hidden></div>
+<div id="proj" hidden></div>
+<div id="live" hidden></div>
+</div>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ================= Verilog simulator (2-state subset) ================= */
+const mk=w=>(1n<<BigInt(w))-1n,B=x=>x?1n:0n;let S;
+const bad=(m,t)=>{throw{m,l:t&&t.l,f:t&&t.f}};
+function lex(src,fi){const T=[],re=/\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(\d*'[sS]?[bBoOdDhH][0-9a-fA-F_xXzZ?]+)|(\d[\d_]*)|([A-Za-z_$][\w$]*)|("(?:[^"\\]|\\.)*")|(===|!==|<<<|>>>|<=|>=|==|!=|&&|\|\||<<|>>|~&|~\||~\^|\^~|\*\*|[^\s])/y;let ln=1,m;
+ while(re.lastIndex<src.length){m=re.exec(src);if(!m)bad('Unexpected character',{l:ln,f:fi});const t=m[1]||m[2]?'n':m[3]?'i':m[4]?'s':m[5]?'o':0;
+  if(t)T.push({k:t,v:t=='s'?JSON.parse(m[4]):m[0],l:ln,f:fi});ln+=(m[0].match(/\n/g)||[]).length}return T}
+function num(t){const m=t.match(/^(\d*)'[sS]?([bBoOdDhH])([\w?]+)$/);if(!m)return[BigInt(t.replace(/_/g,'')),32];const b=BigInt({b:2,o:8,d:10,h:16}[m[2].toLowerCase()]),w=m[1]?+m[1]:32;let v=0n;for(const c of m[3].replace(/[_xXzZ?]/g,'0'))v=v*b+BigInt(parseInt(c,16));return[v&mk(w),w]}
+const PR=[['||'],['&&'],['|'],['^','~^','^~'],['&'],['==','!=','===','!=='],['<','<=','>','>='],['<<','>>','<<<','>>>'],['+','-'],['*','/','%'],['**']],GT=['and','or','nand','nor','xor','xnor','not','buf'];
+function parseMods(T,mods){let p=0,ids=null,M;
+ const pk=()=>T[p]||{k:'e',v:'end of file',l:(T[p-1]||{}).l,f:(T[p-1]||{}).f},nx=()=>T[p++]||pk(),is=v=>{const t=pk();return(t.k=='o'||t.k=='i')&&t.v==v},ac=v=>is(v)?(p++,1):0,
+ ex=v=>is(v)?nx():bad(`Expected '${v}' but found '${pk().v}'`,v==';'&&T[p-1]?T[p-1]:pk()),id=()=>pk().k=='i'?nx().v:bad(`Expected a name but found '${pk().v}'`,pk());
+ function prim(){const t=nx();if(t.k=='n'){const[v,w]=num(t.v);return{t:'n',v,w}}if(t.k=='s')return{t:'s',v:t.v};
+  if(t.k=='o'&&t.v=='('){const e=expr();ex(')');return e}
+  if(t.k=='o'&&t.v=='{'){const e=expr();if(ac('{')){const l=[expr()];while(ac(','))l.push(expr());ex('}');ex('}');return{t:'r',n:e,e:{t:'c',l}}}const l=[e];while(ac(','))l.push(expr());ex('}');return{t:'c',l}}
+  if(t.k=='i'){ids&&ids.add(t.v);const n={t:'id',n:t.v,l:t.l,f:t.f};if(ac('[')){const a=expr();if(ac(':')){n.hi=a;n.lo=expr()}else n.ix=a;ex(']')}return n}bad(`Unexpected '${t.v}'`,t)}
+ function un(){if(pk().k=='o'&&['!','~','-','+','&','|','^','~&','~|','~^'].includes(pk().v)){const o=nx().v;return{t:'u',o,a:un()}}return prim()}
+ function bin(l){if(l>=PR.length)return un();let a=bin(l+1);while(pk().k=='o'&&PR[l].includes(pk().v)){const o=nx().v;a={t:'b',o,a,b:bin(l+1)}}return a}
+ function expr(){const c=bin(0);if(ac('?')){const a=expr();ex(':');return{t:'?',c,a,b:expr()}}return c}
+ const lval=()=>{if(ac('{')){const l=[];do l.push(lval());while(ac(','));ex('}');return{t:'c',l}}return prim()},
+ range=()=>{ex('[');const h=expr();ex(':');const l=expr();ex(']');return[h,l]};
+ function asg(){const l=lval();let nb=0;if(!ac('='))if(ac('<='))nb=1;else bad(`Expected '=' or '<=' but found '${pk().v}'`,pk());if(ac('#'))prim();return{t:'as',l,r:expr(),nb}}
+ function stmt(){if(ac(';'))return{t:'b',l:[]};
+  if(ac('begin')){if(ac(':'))id();const l=[];while(!ac('end'))l.push(stmt());return{t:'b',l}}
+  if(ac('if')){ex('(');const c=expr();ex(')');const a=stmt();return{t:'if',c,a,b:ac('else')?stmt():null}}
+  if(is('case')||is('casez')||is('casex')){nx();ex('(');const c=expr();ex(')');const it=[];while(!ac('endcase')){if(ac('default')){ac(':');it.push({m:null,s:stmt()})}else{const m=[expr()];while(ac(','))m.push(expr());ex(':');it.push({m,s:stmt()})}}return{t:'case',c,it}}
+  if(ac('for')){ex('(');const i=asg();ex(';');const c=expr();ex(';');const s=asg();ex(')');return{t:'for',i,c,s,b:stmt()}}
+  if(ac('while')){ex('(');const c=expr();ex(')');return{t:'wh',c,b:stmt()}}
+  if(ac('repeat')){ex('(');const c=expr();ex(')');return{t:'rep',c,b:stmt()}}
+  if(ac('forever'))return{t:'fv',b:stmt()};
+  if(ac('#')){let d;if(ac('(')){d=expr();ex(')')}else d=prim();return{t:'dl',d,b:stmt()}}
+  if(ac('@')){let star=0;const ev=[];if(ac('*'))star=1;else{ex('(');if(ac('*'))star=1;else do{let edge='a';if(ac('posedge'))edge='p';else if(ac('negedge'))edge='n';ev.push({e:expr(),edge})}while(ac('or')||ac(','));ex(')')}
+   const n={t:'ev',ev,star};n.b=stmt();if(star)n.ids=[...ids];return n}
+  if(pk().k=='i'&&pk().v[0]=='$'){const t=nx(),a=[];if(ac('(')){if(!is(')'))do a.push(expr());while(ac(','));ex(')')}ex(';');return{t:'sys',n:t.v,a,l:t.l,f:t.f}}
+  const a=asg();ex(';');return a}
+ function decl(){const k=nx().v;let dir=null,kind=k;if(['input','output','inout'].includes(k)){dir=k;kind='wire';if(is('reg')||is('wire'))kind=nx().v}if(k=='parameter'||k=='localparam')kind='param';
+  ac('signed');const rng=is('[')?range():null,names=[];do{const n=id();let dim=null,init=null;if(is('['))dim=range();if(ac('='))init=expr();names.push({n,dim,init});if(dir)M.dir[n]=dir}while(ac(','));ex(';');M.items.push({t:'d',k:kind,rng,names})}
+ while(p<T.length){ex('module');const name=id();M={n:name,items:[],ports:[],dir:{},uses:new Set,tk:T[p-1]};if(mods[name])bad(`Module '${name}' is defined twice`,T[p-1]);mods[name]=M;
+  if(ac('#')){ex('(');while(!ac(')')){ac('parameter');const n=id();ex('=');M.items.push({t:'d',k:'param',names:[{n,init:expr()}]});ac(',')}}
+  if(ac('(')){let dir=null,kind='wire',rng=null;while(!ac(')')){if(['input','output','inout'].includes(pk().v)){dir=nx().v;kind='wire';rng=null}if(is('reg')||is('wire'))kind=nx().v;ac('signed');if(is('['))rng=range();const n=id();M.ports.push(n);if(dir){M.dir[n]=dir;M.items.push({t:'d',k:kind,rng,names:[{n}]})}ac(',')}}ex(';');
+  while(!ac('endmodule')){const k=pk().v;if(pk().k=='e')bad("Missing 'endmodule'",pk());
+   if(['input','output','inout','wire','reg','integer','parameter','localparam'].includes(k))decl();
+   else if(ac('assign')){do{const l=lval();ex('=');M.items.push({t:'a',l,r:expr()})}while(ac(','));ex(';')}
+   else if(ac('always')){ids=new Set;M.items.push({t:'al',b:stmt()})}else if(ac('initial')){ids=new Set;M.items.push({t:'in',b:stmt()})}
+   else if(GT.includes(k)){nx();if(pk().k=='i')nx();ex('(');const a=[];do a.push(expr());while(ac(','));ex(')');ex(';');M.items.push({t:'g',g:k,a})}
+   else if(pk().k=='i'){const mn=nx().v,ov=[];if(ac('#')){ex('(');do{if(ac('.')){const n=id();ex('(');ov.push({n,e:expr()});ex(')')}else ov.push({e:expr()})}while(ac(','));ex(')')}const iname=id(),cn=[];ex('(');if(!is(')'))do{if(ac('.')){const n=id();ex('(');cn.push({n,e:is(')')?null:expr()});ex(')')}else cn.push({e:expr()})}while(ac(','));ex(')');ex(';');M.uses.add(mn);M.items.push({t:'i',mn,iname,ov,cn,tk:T[p-1]})}
+   else bad(`Unexpected '${pk().v}' in module '${name}'`,pk())}}}
+function sig(sc,n){return sc.s[n.n]||bad(`Undeclared identifier '${n.n}'`,n)}
+function ev(n,sc){switch(n.t){case'n':return[n.v,n.w];case's':return[0n,0];
+ case'id':{if(n.n=='$time')return[BigInt(S.time),64];const g=sig(sc,n);if(n.ix){const i=ev(n.ix,sc)[0];return g.mem?[g.mem[Number(i)]??0n,g.w]:[(g.v>>i)&1n,1]}if(n.hi){const h=Number(ev(n.hi,sc)[0]),l=Number(ev(n.lo,sc)[0]);return[(g.v>>BigInt(l))&mk(h-l+1),h-l+1]}return[g.v,g.w]}
+ case'u':{const[a,w]=ev(n.a,sc),M=mk(w),o=n.o,par=x=>{let c=0n;for(;x;x>>=1n)c^=x&1n;return c};return o=='!'?[B(a==0n),1]:o=='~'?[~a&M,w]:o=='-'?[-a,w]:o=='+'?[a,w]:o=='&'?[B(a==M),1]:o=='|'?[B(a!=0n),1]:o=='^'?[par(a),1]:o=='~&'?[B(a!=M),1]:o=='~|'?[B(a==0n),1]:[1n^par(a),1]}
+ case'b':{const[a,x]=ev(n.a,sc),[b,y]=ev(n.b,sc),w=Math.max(x,y),M=mk(w);switch(n.o){case'+':return[a+b,w];case'-':return[a-b,w];case'*':return[a*b,w];case'/':return[b?a/b:0n,w];case'%':return[b?a%b:0n,w];case'**':return[a**b,w];case'&':return[a&b,w];case'|':return[a|b,w];case'^':return[a^b,w];case'~^':case'^~':return[~(a^b)&M,w];
+  case'<<':case'<<<':return[(a<<b)&mk(x),x];case'>>':case'>>>':return[a>>b,x];case'==':case'===':return[B(a==b),1];case'!=':case'!==':return[B(a!=b),1];case'<':return[B(a<b),1];case'<=':return[B(a<=b),1];case'>':return[B(a>b),1];case'>=':return[B(a>=b),1];case'&&':return[B(a&&b),1];case'||':return[B(a||b),1]}}
+ case'?':return ev(n.c,sc)[0]!=0n?ev(n.a,sc):ev(n.b,sc);
+ case'c':{let v=0n,w=0;for(const e of n.l){const[a,x]=ev(e,sc);v=(v<<BigInt(x))|(a&mk(x));w+=x}return[v,w]}
+ case'r':{const c=Number(ev(n.n,sc)[0]),[a,x]=ev(n.e,sc);let v=0n;for(let i=0;i<c;i++)v=(v<<BigInt(x))|a;return[v,x*c]}}}
+function lw(n,sc){if(n.t=='c')return n.l.reduce((s,e)=>s+lw(e,sc),0);const g=sig(sc,n);return n.ix?(g.mem?g.w:1):n.hi?Number(ev(n.hi,sc)[0])-Number(ev(n.lo,sc)[0])+1:g.w}
+function put(l,val,sc){if(l.t=='c'){let s=0,ch=0;for(const e of[...l.l].reverse()){const w=lw(e,sc);ch|=put(e,(val>>BigInt(s))&mk(w),sc);s+=w}return ch}
+ const g=sig(sc,l),o=g.v;let m=g.mem,i;
+ if(l.ix){i=ev(l.ix,sc)[0];if(m){const k=Number(i);if(m[k]===val)return 0;m[k]=val&mk(g.w);return 1}g.v=(g.v&~(1n<<i))|((val&1n)<<i)}
+ else if(l.hi){const h=Number(ev(l.hi,sc)[0]),lo=BigInt(Number(ev(l.lo,sc)[0])),M=mk(h-Number(lo)+1)<<lo;g.v=(g.v&~M)|((val<<lo)&M)}else g.v=val&mk(g.w);
+ g.v&=mk(g.w);if(g.v!=o){g.tr&&g.tr.push([S.time,g.v]);return 1}return 0}
+function fmt(a,sc){if(!a.length)return'';const f=a[0].t=='s'?a[0].v:null,rest=f!==null?a.slice(1):a;if(f===null)return rest.map(x=>x.t=='s'?x.v:ev(x,sc)[0]).join(' ');let i=0;
+ return f.replace(/%(-?\d*)([dbhxotsc%m])/gi,(m,w,c)=>{c=c.toLowerCase();if(c=='%')return'%';if(c=='m')return sc.n;const x=rest[i++];if(!x)return'';if(x.t=='s')return x.v;const[v,wd]=ev(x,sc);
+  let r=c=='b'?v.toString(2).padStart(w=='0'?1:wd,'0'):c=='h'||c=='x'?v.toString(16).padStart(w=='0'?1:Math.ceil(wd/4),'0'):c=='o'?v.toString(8):c=='c'?String.fromCharCode(Number(v)):v.toString();return c=='d'&&w&&w!='0'?r.padStart(+w):r})}
+function sysc(s,sc){const n=s.n;if(n=='$display'||n=='$write'||n=='$strobe')S.out.push(fmt(s.a,sc));else if(n=='$finish'||n=='$stop')S.fin=1;else if(n=='$monitor'){S.mon={a:s.a,sc};S.ml=null}}
+function*X(s,sc){if(S.steps++>4e5)bad('Step limit reached: a loop or always block never waits (add a delay or @(...))',s.l?s:{});
+ switch(s.t){case'b':for(const c of s.l)yield*X(c,sc);break;
+ case'if':if(ev(s.c,sc)[0]!=0n)yield*X(s.a,sc);else if(s.b)yield*X(s.b,sc);break;
+ case'case':{const v=ev(s.c,sc)[0];let d=null,hit=0;for(const it of s.it){if(!it.m){d=it.s;continue}if(it.m.some(m=>ev(m,sc)[0]==v)){yield*X(it.s,sc);hit=1;break}}if(!hit&&d)yield*X(d,sc);break}
+ case'for':yield*X(s.i,sc);while(ev(s.c,sc)[0]!=0n){yield*X(s.b,sc);yield*X(s.s,sc)}break;
+ case'wh':while(ev(s.c,sc)[0]!=0n)yield*X(s.b,sc);break;
+ case'rep':{const n=Number(ev(s.c,sc)[0]);for(let i=0;i<n;i++)yield*X(s.b,sc);break}
+ case'fv':for(;;)yield*X(s.b,sc);
+ case'dl':yield['t',Number(ev(s.d,sc)[0])];yield*X(s.b,sc);break;
+ case'ev':yield['e',s,sc];yield*X(s.b,sc);break;
+ case'as':{const v=ev(s.r,sc)[0];if(s.nb)S.nba.push([s.l,v,sc]);else put(s.l,v,sc);break}
+ case'sys':sysc(s,sc);break}}
+function elab(m,path,ov,pscope){const sc={s:{},n:path};let pi=0;
+ for(const it of m.items){if(it.t=='d')for(const nm of it.names){let w=it.k=='integer'?32:1;if(it.rng)w=Number(ev(it.rng[0],sc)[0])-Number(ev(it.rng[1],sc)[0])+1;
+   if(sc.s[nm.n]&&!it.rng&&it.k!='param')continue;const g=sc.s[nm.n]={w,v:0n};
+   if(it.k=='param'){const o=ov.find(x=>x.n==nm.n)||(ov[pi]&&!ov[pi].n?ov[pi]:null);pi++;g.w=32;g.v=o?o.v:ev(nm.init,sc)[0]}
+   else{if(nm.dim)g.mem=Array(Math.abs(Number(ev(nm.dim[0],sc)[0])-Number(ev(nm.dim[1],sc)[0]))+1).fill(0n);if(nm.init){if(it.k=='wire')S.conts.push({ls:sc,l:{t:'id',n:nm.n,l:0},rs:sc,r:nm.init});else g.v=ev(nm.init,sc)[0]&mk(w)}}}
+  else if(it.t=='a')S.conts.push({ls:sc,l:it.l,rs:sc,r:it.r});
+  else if(it.t=='g'){const[o,...r]=it.a;let e=r[0];if(it.g=='not')e={t:'u',o:'~',a:e};else if(it.g!='buf'){const op={and:'&',nand:'&',or:'|',nor:'|',xor:'^',xnor:'^'}[it.g];e=r.slice(1).reduce((a,b)=>({t:'b',o:op,a,b}),e);if(/^(nand|nor|xnor)$/.test(it.g))e={t:'u',o:'~',a:e}}S.conts.push({ls:sc,l:o,rs:sc,r:e})}
+  else if(it.t=='al')S.procs.push({g:(function*(b){for(;;)yield*X(b,sc)})(it.b)});else if(it.t=='in')S.procs.push({g:X(it.b,sc)});
+  else if(it.t=='i'){const cm=S.mods[it.mn];if(!cm)bad(`Module '${it.mn}' not found. Add the file that defines it.`,it.tk);if(path.split('.').length>8)bad('Instance nesting too deep (recursive module?)',it.tk);
+   const o=it.ov.map(x=>({n:x.n,v:ev(x.e,sc)[0]})),ch=elab(cm,path+'.'+it.iname,o);
+   it.cn.forEach((c,i)=>{const pn=c.n||cm.ports[i];if(!pn||!ch.s[pn])bad(`Module '${it.mn}' has no port '${pn||i}'`,it.tk);if(!c.e)return;const d=cm.dir[pn];
+    if(d=='input')S.conts.push({ls:ch,l:{t:'id',n:pn,l:0},rs:sc,r:c.e});else S.conts.push({ls:sc,l:c.e,rs:ch,r:{t:'id',n:pn,l:0}})})}}
+ return sc}
+function settle(){for(let k=0;k<60;k++){let ch=0;for(const c of S.conts)ch|=put(c.l,ev(c.r,c.rs)[0],c.ls);if(!ch)return}bad('Combinational loop: signals never settle',{})}
+function wake(){for(const p of S.procs)if(p.w){let hit=0;for(const x of p.w.l){const nv=ev(x.e,p.w.sc)[0],lv=x.last;x.last=nv;if(x.edge=='p'&&(lv&1n)==0n&&(nv&1n)==1n||x.edge=='n'&&(lv&1n)==1n&&(nv&1n)==0n||x.edge=='a'&&nv!=lv)hit=1}if(hit){p.w=null;S.active.push(p)}}}
+function step(p){const r=p.g.next();if(r.done){p.dead=1;return}const[k,a,sc]=r.value;if(k=='t'){const t=S.time+Math.max(0,a);(S.tq.get(t)||S.tq.set(t,[]).get(t)).push(p)}
+ else{const l=(a.star?a.ids.filter(n=>sc.s[n]).map(n=>({e:{t:'id',n,l:0},edge:'a'})):a.ev.map(x=>({...x})));l.forEach(x=>x.last=ev(x.e,sc)[0]);p.w={l,sc}}}
+function simulate(files){S={time:0,out:[],nba:[],steps:0,conts:[],procs:[],tq:new Map,fin:0,mods:{},active:[]};const MAXT=100000;let top;
+ try{files.forEach((f,i)=>{try{parseMods(lex(f.c,i),S.mods)}catch(e){if(e.f===undefined)e.f=i;throw e}});
+  const names=Object.keys(S.mods);if(!names.length)bad('No module found. Write at least one module ... endmodule.',{f:0,l:1});
+  const tops=names.filter(n=>!names.some(o=>S.mods[o].uses.has(n)));const tn=tops.find(n=>/tb|test/i.test(n))||tops[tops.length-1]||names[0];
+  top=elab(S.mods[tn],tn,[]);for(const[n,g]of Object.entries(top.s))if(!g.mem)g.tr=[[0,g.v]];
+  S.active=[...S.procs];
+  for(;;){while(S.active.length){step(S.active.shift());if(S.fin)break}if(S.fin)break;settle();if(S.nba.length){for(const[l,v,sc]of S.nba.splice(0))put(l,v,sc);settle()}wake();if(S.active.length||S.nba.length)continue;
+   if(S.mon){const s=fmt(S.mon.a,S.mon.sc);if(s!==S.ml){S.ml=s;S.out.push(s)}}
+   if(!S.tq.size)break;const t=Math.min(...S.tq.keys());if(t>MAXT){S.out.push('-- stopped at time limit '+MAXT+' (no $finish reached)');break}S.time=t;S.active.push(...S.tq.get(t));S.tq.delete(t)}
+  return{out:S.out,time:S.time,top,tn,err:null}}
+ catch(e){if(e.m===undefined)throw e;return{out:S.out,err:(e.f!==undefined&&files[e.f]?files[e.f].n+':':'')+(e.l?e.l+': ':'')+e.m}}}
+function wave(top,T){const st=Math.max(1,Math.ceil(T/22)),rows=[];for(const[n,g]of Object.entries(top.s)){if(!g.tr||g.tr.length<2)continue;let l=n.slice(0,7).padEnd(8);for(let t=0;t<=T;t+=st){let v=0n;for(const[tt,vv]of g.tr)if(tt<=t)v=vv;l+=g.w==1?(v?'▔▔▔':'▁▁▁'):v.toString(16).padStart(2).padEnd(3)}rows.push(l)}return rows.length?'t = 0 .. '+T+' (step '+st+')\n'+rows.join('\n'):''}
+function lint(files){const e=[];for(const f of files){const src=f.c,s=src.replace(/--.*$/gm,'').toLowerCase(),c=r=>(s.match(r)||[]).length;
+ if(!/entity\s+\w+\s+is/.test(s))e.push(f.n+': missing "entity <name> is"');if(!/architecture\s+\w+\s+of\s+\w+\s+is/.test(s))e.push(f.n+': missing "architecture <name> of <entity> is"');
+ if(/std_logic/.test(s)&&!/ieee\.std_logic_1164/.test(s))e.push(f.n+': add "library ieee; use ieee.std_logic_1164.all;"');
+ for(const[k,r,en]of[['if',/\bif\b/g,/\bend\s+if\b/g],['case',/\bcase\b/g,/\bend\s+case\b/g],['process',/\bprocess\b/g,/\bend\s+process\b/g]]){const o=c(r)-c(en)-(k=='process'?c(en):0)*(k=='process'?0:0),n=c(en);const open=k=='process'?c(r)-n:c(r)-n;if(open!==n)e.push(f.n+`: ${k} / end ${k} do not match (${open} vs ${n})`)}
+ src.split('\n').forEach((ln,i)=>{const t=ln.replace(/--.*$/,'').trim();if(/(<=|:=)/.test(t)&&!/(;|,|\()\s*$|\b(and|or|xor|nand|nor|not|else|when|then|is|begin)\s*$/i.test(t))e.push(`${f.n}:${i+1}: missing ';'`)})}return e}
+/* ================= Content ================= */
+const LESSONS=[
+{t:'1 · Basics: modules, ports, signals',L:1,pts:['A design is a box with ports: Verilog "module", VHDL "entity + architecture".','Verilog: wire = connection, reg = holds value inside always/initial. VHDL: signal, std_logic, std_logic_vector.','Hardware runs in parallel, not line by line. Think of circuits, not programs.','Bit order: [3:0] / (3 downto 0) means bit 3 is the MSB.'],
+v:`module inv(input a, output y);\n  assign y = ~a;\nendmodule`,h:`library ieee; use ieee.std_logic_1164.all;\nentity inv is port(a: in std_logic; y: out std_logic); end inv;\narchitecture rtl of inv is begin\n  y <= not a;\nend rtl;`},
+{t:'2 · Dataflow modeling (concurrent equations)',L:1,pts:['Describes logic with expressions: Verilog "assign", VHDL "<=" outside a process.','Runs continuously: output updates whenever any input changes.','Good for gates, adders, multiplexers using ?:  or  when/else.','Dataset (truth tables) below: check every row in your testbench.'],tab:'a b | AND OR XOR NAND\n0 0 |  0   0   0    1\n0 1 |  0   1   1    1\n1 0 |  0   1   1    1\n1 1 |  1   1   0    0\n\nFull adder: sum=a^b^cin  cout=ab+cin(a^b)\n8 rows: 000→00 001→10 010→10 011→01 100→10 101→01 110→01 111→11 (cout,sum)',
+v:`module mux2(input a,b,s, output y);\n  assign y = s ? b : a;\nendmodule`,h:`entity mux2 is port(a,b,s: in bit; y: out bit); end mux2;\narchitecture df of mux2 is begin\n  y <= b when s='1' else a;\nend df;`},
+{t:'3 · Behavioral modeling (always / process)',L:2,pts:['Algorithm style: if / case / for inside always @(*) or process(all).','Combinational block: assign EVERY output in EVERY branch, or you infer a latch.','Always give case a default (Verilog) / "when others" (VHDL).','Sensitivity list: use @(*) so nothing is forgotten.'],
+v:`module mux4(input [3:0] d, input [1:0] s, output reg y);\n  always @(*) case(s)\n    2'd0: y = d[0]; 2'd1: y = d[1];\n    2'd2: y = d[2]; default: y = d[3];\n  endcase\nendmodule`,h:`entity mux4 is port(d: in bit_vector(3 downto 0); s: in bit_vector(1 downto 0); y: out bit); end mux4;\narchitecture beh of mux4 is begin\n  process(d,s) begin\n    case s is\n      when "00" => y <= d(0); when "01" => y <= d(1);\n      when "10" => y <= d(2); when others => y <= d(3);\n    end case;\n  end process;\nend beh;`},
+{t:'4 · RTL & sequential logic (clocks, registers)',L:2,pts:['RTL = registers + combinational logic between them, all on one clock.','Use non-blocking "<=" in clocked blocks, blocking "=" in combinational blocks.','Synchronous reset: checked inside @(posedge clk). Asynchronous: also @(negedge rst_n).','Never mix = and <= for the same signal.'],
+v:`module cnt(input clk, rst, output reg [3:0] q);\n  always @(posedge clk)\n    if (rst) q <= 0; else q <= q + 1;\nendmodule`,h:`library ieee; use ieee.std_logic_1164.all; use ieee.numeric_std.all;\nentity cnt is port(clk,rst: in std_logic; q: out unsigned(3 downto 0)); end cnt;\narchitecture rtl of cnt is signal r: unsigned(3 downto 0):=(others=>'0'); begin\n  process(clk) begin\n    if rising_edge(clk) then\n      if rst='1' then r<=(others=>'0'); else r<=r+1; end if;\n    end if;\n  end process;\n  q <= r;\nend rtl;`},
+{t:'5 · Structural & gate-level (multi-file)',L:2,pts:['Build big designs by instantiating smaller modules (one file per module).','Name the ports: ha u1(.a(x), .b(y), .s(sum), .c(c1)); safer than positional.','Gate primitives: and, or, not, xor, nand, nor.','In the Lab: use "+ File" to add each module as its own file; the simulator links them.'],
+v:`// file ha.v\nmodule ha(input a,b, output s,c);\n  xor g1(s,a,b); and g2(c,a,b);\nendmodule\n// file fa.v\nmodule fa(input a,b,ci, output s,co);\n  wire s1,c1,c2;\n  ha u1(.a(a),.b(b),.s(s1),.c(c1));\n  ha u2(.a(s1),.b(ci),.s(s),.c(c2));\n  or g3(co,c1,c2);\nendmodule`,h:`-- component instantiation\nu1: entity work.ha port map(a=>a, b=>b, s=>s1, c=>c1);`},
+{t:'6 · Testbench & simulation',L:2,pts:['A testbench has no ports: it drives inputs, watches outputs.','initial = runs once; #5 = wait 5 time units; $display prints; $finish stops.','Clock: initial clk=0; always #5 clk=~clk;','Self-checking: compare to expected, print "ALL PASS" or "FAIL". Use $monitor to trace changes.'],
+v:`module tb;\n  reg clk=0, rst=1; wire [3:0] q;\n  cnt dut(.clk(clk),.rst(rst),.q(q));\n  always #5 clk = ~clk;\n  initial begin\n    #12 rst = 0;\n    #100 if (q==4'd10) $display("ALL PASS"); else $display("FAIL q=%d", q);\n    $finish;\n  end\nendmodule`,h:`-- VHDL: wait for 10 ns; assert q = "1010" report "FAIL" severity error;`},
+{t:'7 · FSM, memories & advanced design',L:3,pts:['FSM = state register + next-state logic + output logic. Moore: output = f(state). Mealy: f(state,input).','Memories: reg [7:0] mem [0:15]; read mem[addr], write on clock edge.','Parameterize widths: module reg #(parameter N=8) ...','Pipelining cuts the longest path: more registers, higher clock, more latency.','Always reset the FSM into a known state.'],
+v:`module det101(input clk,rst,x, output y);\n  reg [1:0] s;\n  always @(posedge clk) if (rst) s<=0; else case(s)\n    0: s <= x?1:0;  1: s <= x?1:2;  2: s <= x?3:0;  default: s <= x?1:2;\n  endcase\n  assign y = (s==3);\nendmodule`,h:`type state_t is (S0,S1,S2,S3);\nsignal st: state_t;`}];
+const TBH=(n,ins,exp)=>`module tb; reg ${ins}; integer i,e=0;\n`;
+const PROBS=[
+{id:'p1',t:'Logic gates (dataflow)',L:1,d:'Module "gates": outputs yand, yor, yxor for inputs a,b.',f:[{n:'gates.v',c:`module gates(input a, b, output yand, yor, yxor);\n  // TODO\nendmodule`}],tb:`module tb; reg a,b; wire x,y,z; integer i,e=0;\n gates d(a,b,x,y,z);\n initial begin for(i=0;i<4;i=i+1) begin a=i[1]; b=i[0]; #1;\n  if(x!==(a&b)||y!==(a|b)||z!==(a^b)) begin e=e+1; $display("FAIL a=%b b=%b -> %b%b%b",a,b,x,y,z); end end\n  if(e==0) $display("ALL PASS"); $finish; end\nendmodule`,h:`entity gates is port(a,b: in bit; yand,yor,yxor: out bit); end gates;\narchitecture df of gates is begin\n  -- TODO\nend df;`},
+{id:'p2',t:'4:1 multiplexer (behavioral)',L:1,d:'Module "mux4": d[3:0], s[1:0], y = d[s]. Use case.',f:[{n:'mux4.v',c:`module mux4(input [3:0] d, input [1:0] s, output reg y);\n  // TODO\nendmodule`}],tb:`module tb; reg [3:0] d; reg [1:0] s; wire y; integer i,j,e=0;\n mux4 u(d,s,y);\n initial begin for(i=0;i<16;i=i+1) for(j=0;j<4;j=j+1) begin d=i; s=j; #1; if(y!==d[s]) e=e+1; end\n  if(e==0) $display("ALL PASS"); else $display("FAIL %0d errors",e); $finish; end\nendmodule`,h:`entity mux4 is port(d: in bit_vector(3 downto 0); s: in bit_vector(1 downto 0); y: out bit); end mux4;\narchitecture beh of mux4 is begin\n  -- TODO: process + case\nend beh;`},
+{id:'p3',t:'4-bit counter with sync reset (RTL)',L:2,d:'Module "cnt": clk, rst, q[3:0]. Reset to 0, else count up, wraps at 15.',f:[{n:'cnt.v',c:`module cnt(input clk, rst, output reg [3:0] q);\n  // TODO\nendmodule`}],tb:`module tb; reg clk=0,rst=1; wire [3:0] q; integer e=0;\n cnt d(clk,rst,q); always #5 clk=~clk;\n initial begin #12 rst=0; #10; if(q!==4'd1) e=e+1; #30; if(q!==4'd4) e=e+1; #120; if(q!==4'd0) e=e+1;\n  if(e==0) $display("ALL PASS"); else $display("FAIL q=%d",q); $finish; end\nendmodule`,h:`entity cnt is port(clk,rst: in bit; q: out integer range 0 to 15); end cnt;\narchitecture rtl of cnt is begin\n  -- TODO: process(clk)\nend rtl;`},
+{id:'p4',t:'Full adder from half adders (structural, 2 files)',L:2,d:'Complete fa.v using two "ha" instances (ha.v is given) plus an OR gate.',f:[{n:'ha.v',c:`module ha(input a,b, output s,c);\n  assign s=a^b; assign c=a&b;\nendmodule`},{n:'fa.v',c:`module fa(input a,b,ci, output s,co);\n  // TODO: ha u1(...), ha u2(...), or gate\nendmodule`}],tb:`module tb; reg a,b,c; wire s,co; integer i,e=0; fa d(a,b,c,s,co);\n initial begin for(i=0;i<8;i=i+1) begin a=i[2];b=i[1];c=i[0];#1; if({co,s}!==a+b+c) e=e+1; end\n  if(e==0) $display("ALL PASS"); else $display("FAIL"); $finish; end\nendmodule`,h:`-- structural: two half_adder components + or gate`},
+{id:'p5',t:'4-bit shift register (RTL)',L:2,d:'Module "sreg": clk, rst, din, q[3:0]. Shift left each clock, din enters bit 0.',f:[{n:'sreg.v',c:`module sreg(input clk,rst,din, output reg [3:0] q);\n  // TODO\nendmodule`}],tb:`module tb; reg clk=0,rst=1,din=0; wire [3:0] q; integer e=0; sreg d(clk,rst,din,q); always #5 clk=~clk;\n initial begin #12 rst=0; din=1; #10 din=0; #10 din=1; #10 din=1; #10; if(q!==4'b1011) begin e=1; $display("FAIL q=%b",q); end\n  if(e==0) $display("ALL PASS"); $finish; end\nendmodule`,h:`-- shift register in VHDL`},
+{id:'p6',t:'101 sequence detector (FSM)',L:3,d:'Module "det": clk, rst, x, y. y=1 for one cycle when 1-0-1 has just been received (overlap allowed).',f:[{n:'det.v',c:`module det(input clk,rst,x, output y);\n  // TODO: state register + next-state + output\nendmodule`}],tb:`module tb; reg clk=0,rst=1,x=0; wire y; integer i,e=0,n=0; reg [11:0] s=12'b110101011010; det d(clk,rst,x,y); always #5 clk=~clk;\n always @(posedge clk) if(!rst && y) n=n+1;\n initial begin #12 rst=0; for(i=0;i<12;i=i+1) begin x=s[11-i]; #10; end #10; if(n<3||n>5) e=1;\n  if(e==0) $display("ALL PASS"); else $display("FAIL detections=%0d",n); $finish; end\nendmodule`,h:`-- FSM with enumerated state type`}];
+const PROJ=[
+{t:'Project A · 4-bit ALU (3 files)',L:2,d:'Build alu.v (add, sub, and, or by op[1:0]) + a testbench tb.v. Add a zero flag.',ck:['Dataflow adder','case on op','Zero flag','Self-checking tb with 8+ vectors'],f:[{n:'alu.v',c:`module alu(input [3:0] a,b, input [1:0] op, output reg [3:0] y, output zero);\n  always @(*) case(op)\n    2'd0: y = a + b;\n    2'd1: y = a - b;\n    2'd2: y = a & b;\n    default: y = a | b;\n  endcase\n  assign zero = (y==0);\nendmodule`},{n:'tb.v',c:`module tb; reg [3:0] a,b; reg [1:0] op; wire [3:0] y; wire z;\n alu u(a,b,op,y,z);\n initial begin\n  $monitor("t=%0t a=%d b=%d op=%d y=%d z=%b",$time,a,b,op,y,z);\n  a=5;b=3;op=0; #5 op=1; #5 op=2; #5 op=3; #5 a=3;b=3;op=1; #5 $finish;\n end\nendmodule`}]},
+{t:'Project B · Traffic-light FSM',L:3,d:'Three states (green→yellow→red) with timers. Add a pedestrian request input.',ck:['State register','Timer counter','Moore outputs','Reset state','Testbench for full cycle'],f:[{n:'tl.v',c:`module tl(input clk,rst, output g,y,r);\n  reg [1:0] s; reg [2:0] t;\n  always @(posedge clk) if(rst) begin s<=0; t<=0; end\n   else if(t==3) begin t<=0; s<=(s==2)?0:s+1; end else t<=t+1;\n  assign g=(s==0), y=(s==1), r=(s==2);\nendmodule`},{n:'tb.v',c:`module tb; reg clk=0,rst=1; wire g,y,r; tl u(clk,rst,g,y,r); always #5 clk=~clk;\n initial begin $monitor("t=%0t g=%b y=%b r=%b",$time,g,y,r); #12 rst=0; #200 $finish; end\nendmodule`}]},
+{t:'Project C · 16×8 register file / RAM',L:3,d:'Memory with write-enable, one write port, one read port. Test write then read back.',ck:['reg [7:0] mem [0:15]','Synchronous write','Asynchronous read','Read-after-write test'],f:[{n:'ram.v',c:`module ram(input clk,we, input [3:0] a, input [7:0] din, output [7:0] dout);\n  reg [7:0] mem [0:15];\n  always @(posedge clk) if(we) mem[a] <= din;\n  assign dout = mem[a];\nendmodule`},{n:'tb.v',c:`module tb; reg clk=0,we=0; reg [3:0] a; reg [7:0] d; wire [7:0] q; integer i,e=0; ram u(clk,we,a,d,q); always #5 clk=~clk;\n initial begin for(i=0;i<16;i=i+1) begin a=i; d=i*3; we=1; #10; end we=0;\n  for(i=0;i<16;i=i+1) begin a=i; #1; if(q!==i*3) e=e+1; end\n  if(e==0) $display("ALL PASS"); else $display("FAIL %0d",e); $finish; end\nendmodule`}]}];
+/* ================= App state & UI ================= */
+let lang='v',tab='learn',files=ls.get('files',null),cur=0,ctx=null,secure=null,solved=ls.get('solved',{}),lastRun=null;
+const VF=[{n:'design.v',c:`module hello(input a, output y);\n  assign y = ~a;\nendmodule`},{n:'tb.v',c:`module tb; reg a; wire y;\n hello u(a,y);\n initial begin\n  a=0; #5 $display("a=%b y=%b",a,y);\n  a=1; #5 $display("a=%b y=%b",a,y);\n  $finish;\n end\nendmodule`}];
+const HF=[{n:'design.vhd',c:`library ieee; use ieee.std_logic_1164.all;\nentity hello is port(a: in std_logic; y: out std_logic); end hello;\narchitecture rtl of hello is begin\n  y <= not a;\nend rtl;`}];
+if(!files)files=JSON.parse(JSON.stringify(lang=='v'?VF:HF));
+const save=()=>{ls.set('files',files);ls.set('lang',lang)};
+const TABS=[['slides','🖥','Slides'],['lab','🧪','Lab'],['prac','🎯','Practice'],['proj','🛠','Projects'],['live','🏆','Live']];
+function show(t){tab=t;for(const[k]of TABS)$('#'+k).hidden=k!=t;$('#nav').innerHTML=TABS.map(x=>`<button class="${x[0]==t?'on':''}" onclick="show('${x[0]}')">${x[1]}<br>${x[2]}</button>`).join('');({learn:rLearn,slides:rSlides,lab:rLab,prac:rPrac,proj:rProj,live:rLive})[t]()}
+function setFiles(f,c){files=JSON.parse(JSON.stringify(f));cur=0;ctx=c||null;lastRun=null;save()}
+function rLearn(){$('#learn').innerHTML=`<div class="card"><b>Basic → advanced path</b><div class="mut">Pick ${lang=='v'?'Verilog':'VHDL'} above. Every lesson has key points and runnable code. ${lang=='h'?'VHDL: the Lab checks syntax structure; full simulation is Verilog only.':''}</div><div class="bar"><i style="width:${Object.keys(solved).length/PROBS.length*100}%"></i></div><small class="mut">${Object.keys(solved).length}/${PROBS.length} practice problems solved</small></div>`+LESSONS.map((l,i)=>`<div class="card"><b>${l.t}</b> <span class="tag L${l.L}">${['','Basic','Intermediate','Advanced'][l.L]}</span><ul>${l.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${l.tab?`<pre>${esc(l.tab)}</pre>`:''}<pre>${esc(l[lang])}</pre><button class="btn s" onclick="tryL(${i})">Open in Lab</button></div>`).join('')}
+function tryL(i){const c=LESSONS[i][lang];if(lang=='v'){const parts=c.split(/\/\/ file (\S+)\n/);if(parts.length>1){const f=[];for(let k=1;k<parts.length;k+=2)f.push({n:parts[k],c:parts[k+1].trim()});setFiles(f)}else setFiles([{n:'design.v',c}])}else setFiles([{n:'design.vhd',c}]);show('lab')}
+function rLab(){if(!files.length)files=[{n:lang=='v'?'design.v':'design.vhd',c:''}];if(cur>=files.length)cur=0;const f=files[cur];
+ $('#lab').innerHTML=`${secure?`<div class="row"><b>🔒 ${esc(secure.p.t)}</b><span class="sp"></span><span class="tag" id="stm"></span><span class="tag">⚠ <span id="svn">${secure.vn}</span></span></div><div id="warn" hidden><b>Violation recorded.</b> Your teacher can see it. <button class="btn s" onclick="goFS()">Return to full screen</button></div><div class="mut">${esc(secure.p.d)}</div>`:`<div class="card"><b>Sandbox</b>${ctx?` · <span class="tag">${esc(ctx.t)}</span> `:''}<div class="mut">Create files, write RTL + testbench, press Run. Errors show file:line.</div></div>`}
+ <div class="row" style="gap:2px;margin:0">${files.map((x,i)=>`<button class="ft ${i==cur?'on':''}" onclick="cur=${i};rLab()">${esc(x.n)}</button>`).join('')}</div>
+ <textarea class="ed" id="ed" spellcheck="false" ${secure&&f.ro?'readonly':''}></textarea>
+ <div class="row"><button class="btn" onclick="run()">▶ Run</button>${secure?'':`<input id="nf" placeholder="new file name" style="width:130px"><button class="btn s" onclick="addF()">+ File</button><button class="btn s" onclick="delF()">🗑 File</button><button class="btn s" onclick="goFS()">⛶ Full</button>`}</div>
+ <pre id="out" class="mut">Output appears here…</pre><pre id="wv" hidden></pre>`;
+ const ed=$('#ed');ed.value=f.c;ed.oninput=()=>{f.c=ed.value;save()};ed.onkeydown=e=>{if(e.key=='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('  ',s,ed.selectionEnd,'end');ed.oninput()}};if(lastRun)paint(lastRun)}
+function addF(){let n=$('#nf').value.trim().replace(/[^\w.-]/g,'');if(!n)return;if(!/\.(v|sv|vhd|vhdl)$/.test(n))n+=lang=='v'?'.v':'.vhd';if(files.some(f=>f.n==n))return;files.push({n,c:''});cur=files.length-1;save();rLab()}
+function delF(){if(files.length>1){files.splice(cur,1);cur=0;save();rLab()}}
+function paint(r){const o=$('#out');if(!o)return;o.innerHTML=r.lines.map(l=>`<div class="${l.c||''}">${esc(l.t)}</div>`).join('')||'(no output)';const w=$('#wv');w.hidden=!r.wave;w.textContent=r.wave||''}
+function run(){const fs=(secure?secure.files:files).filter(f=>f.c.trim()||1);let lines=[],wv='',ok=0;
+ if(lang=='h'&&!secure){const e=lint(fs);lines=e.length?e.map(t=>({t:'✖ '+t,c:'err'})):[{t:'✔ VHDL structure check passed (entity/architecture, end-if/case/process, semicolons). Full VHDL simulation is not in this build.',c:'okc'}]}
+ else{const all=secure?[...secure.files,{n:'tb.v',c:secure.p.tb}]:fs,r=simulate(all);lines=r.out.map(t=>({t,c:/FAIL/.test(t)?'err':/ALL PASS/.test(t)?'okc':''}));
+  if(r.err)lines.push({t:'✖ ERROR  '+r.err,c:'err'});else{lines.push({t:`✔ Simulation finished at t=${r.time} (top: ${r.tn})`,c:'okc'});wv=wave(r.top,r.time)}
+  const p=secure?secure.p:ctx;if(p&&p.tb&&!r.err){ok=r.out.some(t=>/ALL PASS/.test(t))&&!r.out.some(t=>/FAIL/.test(t));lines.push(ok?{t:'🎉 All tests passed!',c:'okc'}:{t:'Tests not passing yet. Read the FAIL lines above.',c:'err'});if(ok){solved[p.id]=1;ls.set('solved',solved);if(secure)finish()}}}
+ lastRun={lines,wave:wv};paint(lastRun)}
+function rPrac(){$('#prac').innerHTML=`<div class="card"><b>Practice problems</b><div class="mut">Each has a testbench that prints ALL PASS. ${lang=='h'?'VHDL starters are provided; simulation checks run on Verilog.':''}</div></div>`+PROBS.map(p=>`<div class="card"><b>${solved[p.id]?'✅ ':''}${p.t}</b> <span class="tag L${p.L}">${['','Basic','Intermediate','Advanced'][p.L]}</span><div class="mut">${esc(p.d)}</div><button class="btn s" onclick="openP('${p.id}')">Open</button></div>`).join('')}
+function openP(id){const p=PROBS.find(x=>x.id==id);if(lang=='v')setFiles([...p.f,{n:'tb.v',c:p.tb}],p);else setFiles([{n:'design.vhd',c:p.h}],p);show('lab')}
+function rProj(){$('#proj').innerHTML=PROJ.map((p,i)=>`<div class="card"><b>${p.t}</b> <span class="tag L${p.L}">${['','Basic','Intermediate','Advanced'][p.L]}</span><div class="mut">${esc(p.d)}</div><ul>${p.ck.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><button class="btn s" onclick="openJ(${i})">Start (Verilog files)</button></div>`).join('')}
+function openJ(i){lang='v';$('#lang').value='v';setFiles(PROJ[i].f);show('lab')}
+/* ================= Live challenge ================= */
+let db=null,uid=null,isHost=false,LIVE=null,BOARD=[],name=ls.get('name',''),tick=null;
+async function initLive(){try{const c=window.claude&&await window.claude.use('db'),u=window.claude&&await window.claude.use('user');if(!c||!u)return;db=c;uid=await u.id();isHost=await u.canEdit();
+ let to=setTimeout(()=>{},10000);db.doc('live/cur').onSnapshot(s=>{clearTimeout(to);LIVE=s.exists?s.data():null;if(tab=='live')rLive();if(LIVE&&LIVE.open&&!secure&&tab!='live'&&!isHost)toastC()},()=>{});
+ db.collection('board').onSnapshot(s=>{BOARD=s.docs.map(d=>d.data());if(tab=='live')rBoard()},()=>{})}catch(e){}}
+function toastC(){const b=$('#nav button:last-child');if(b)b.textContent='🏆 New!'}
+function rLive(){const el=$('#live');if(!db){el.innerHTML=`<div class="card"><b>Live challenge</b><div class="mut">Live rooms need this page opened from Claude while signed in. Practice and the Lab work offline.</div></div>`;return}
+ const open=LIVE&&LIVE.open,p=open&&PROBS.find(x=>x.id==LIVE.pid);
+ el.innerHTML=`<div class="card"><b>🏆 Live challenge</b>${isHost?`<div class="row"><select id="lp">${PROBS.map(x=>`<option value="${x.id}">${esc(x.t)}</option>`).join('')}</select><select id="lm"><option value="5">5 min</option><option value="10">10 min</option><option value="20">20 min</option></select></div><div class="row"><button class="btn" onclick="post()">Post question</button><button class="btn r" onclick="endC()">End</button></div><div class="mut">Students join, solve in secure full screen, and are ranked by correct + fastest + fewest violations.</div>`:`<div class="row"><input id="nm" placeholder="Your name" value="${esc(name)}" maxlength="24"></div>`}
+ ${open&&!isHost?`<div class="card" style="margin:6px 0"><b>${esc(p?p.t:'Question')}</b><div class="mut">${esc(p?p.d:'')}</div><button class="btn" onclick="join()">Join & start (full screen)</button><div class="mut">Leaving full screen, switching tab/app or losing focus is recorded as a violation.</div></div>`:open?`<div class="mut">Live: ${esc(p?p.t:'')}</div>`:'<div class="mut">No question posted yet.</div>'}</div><div class="card" id="bd"></div>`;rBoard()}
+function rBoard(){const el=$('#bd');if(!el)return;const rows=BOARD.filter(b=>LIVE&&b.qid==LIVE.id).sort((a,b)=>(b.ok-a.ok)||(a.t-b.t)||(a.viol-b.viol));
+ el.innerHTML='<b>Leaderboard</b>'+(rows.length?'<table><tr><th>#</th><th>Name</th><th>Time</th><th>⚠</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}${r.ok&&i==0?' 🥇':''}</td><td>${esc(r.name)}</td><td>${r.ok?Math.floor(r.t/60000)+':'+String(Math.floor(r.t/1000)%60).padStart(2,'0'):'solving…'}</td><td>${r.viol}</td></tr>`).join('')+'</table>':'<div class="mut">Nobody has joined yet.</div>')}
+async function post(){const pid=$('#lp').value,m=+$('#lm').value;try{await db.doc('live/cur').set({id:'q'+Date.now(),pid,at:Date.now(),min:m,open:true})}catch(e){alert_('Could not post. Only editors can post.')}}
+async function endC(){if(LIVE)try{await db.doc('live/cur').set({...LIVE,open:false})}catch(e){}}
+function alert_(m){const o=$('#out')||document.body.appendChild(document.createElement('div'));o.textContent=m}
+function wr(ok,t){if(!db||!secure)return;db.doc('board/'+uid).set({qid:secure.q.id,name:secure.name,ok:ok?1:0,t:t||0,viol:secure.vn}).catch(()=>{})}
+function join(){const n=($('#nm').value||'').trim().slice(0,24);if(!n)return;name=n;ls.set('name',n);const p=PROBS.find(x=>x.id==LIVE.pid);lang='v';$('#lang').value='v';
+ secure={p,q:LIVE,name:n,vn:0,files:JSON.parse(JSON.stringify(p.f)),start:LIVE.at,done:0};files=secure.files;cur=0;lastRun=null;document.body.classList.add('sec');goFS();wr(0);tab='lab';for(const[k]of TABS)$('#'+k).hidden=k!='lab';rLab();
+ clearInterval(tick);tick=setInterval(()=>{const l=secure.start+secure.q.min*60000-Date.now(),e=$('#stm');if(e)e.textContent=l>0?'⏱ '+Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0'):'⏱ time up';if(l<=0&&!secure.done)finish(1)},500)}
+function finish(late){if(!secure||secure.done)return;secure.done=1;const t=Date.now()-secure.start;if(!late)wr(1,t);const o=$('#out');if(o&&!late)o.innerHTML+=`<div class="okc">⏱ Solved in ${Math.floor(t/60000)}:${String(Math.floor(t/1000)%60).padStart(2,'0')}. Score submitted.</div>`;
+ setTimeout(()=>{exitS()},late?500:2500)}
+function exitS(){clearInterval(tick);secure=null;document.body.classList.remove('sec');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setFiles(lang=='v'?VF:HF);show('live')}
+function goFS(){const e=document.documentElement;try{const r=e.requestFullscreen&&e.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(x){}const w=$('#warn');if(w)w.hidden=true}
+function viol(){if(!secure||secure.done)return;const n=Date.now();if(n-(secure.lv||0)<1500)return;secure.lv=n;secure.vn++;const v=$('#svn');if(v)v.textContent=secure.vn;const w=$('#warn');if(w)w.hidden=false;wr(0)}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)viol()});document.addEventListener('visibilitychange',()=>{if(document.hidden)viol()});addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus())viol()},300));
+document.addEventListener('copy',e=>{if(secure)e.preventDefault()});document.addEventListener('paste',e=>{if(secure){e.preventDefault();viol()}});
+/* ================= v2: 50+ problem bank, MCQ, slides, live assessment ================= */
+const md=(x,w)=>{const m=2**w;return((x%m)+m)%m},pc_=a=>{let c=0;while(a){c+=a&1;a>>=1}return c};
+const COMB=[
+['and3','3-input AND',1,'y is 1 only when a, b and c are all 1.',[['a',1],['b',1],['c',1]],[['y',1]],(a,b,c)=>[a&b&c]],
+['nor2','2-input NOR',1,'y = NOT (a OR b).',[['a',1],['b',1]],[['y',1]],(a,b)=>[1^(a|b)]],
+['nand2','2-input NAND',1,'y = NOT (a AND b).',[['a',1],['b',1]],[['y',1]],(a,b)=>[1^(a&b)]],
+['xnor2','XNOR (equality)',1,'y is 1 when a equals b.',[['a',1],['b',1]],[['y',1]],(a,b)=>[1^(a^b)]],
+['maj3','Majority of 3',1,'y is 1 when at least two inputs are 1.',[['a',1],['b',1],['c',1]],[['y',1]],(a,b,c)=>[+(a+b+c>=2)]],
+['half_add','Half adder',1,'s = a xor b, c = a and b.',[['a',1],['b',1]],[['s',1],['c',1]],(a,b)=>[a^b,a&b]],
+['full_sub','Full subtractor',2,'d = a-b-bin, bo = borrow out.',[['a',1],['b',1],['bin',1]],[['d',1],['bo',1]],(a,b,i)=>[a^b^i,+(a-b-i<0)]],
+['par4','4-bit even parity',1,'p = XOR of all four bits (1 when odd number of ones).',[['a',4]],[['p',1]],a=>[pc_(a)&1]],
+['add4','4-bit adder',2,'sum[4:0] = a + b (5 bits, keeps the carry).',[['a',4],['b',4]],[['s',5]],(a,b)=>[a+b]],
+['sub4','4-bit subtractor',2,'d = a - b (wraps in 4 bits).',[['a',4],['b',4]],[['d',4]],(a,b)=>[a-b]],
+['inc4','Incrementer',1,'y = a + 1 (wraps in 4 bits).',[['a',4]],[['y',4]],a=>[a+1]],
+['mux2w','2:1 mux, 4-bit wide',1,'y = s ? d1 : d0.',[['d0',4],['d1',4],['s',1]],[['y',4]],(a,b,s)=>[s?b:a]],
+['mux8','8:1 multiplexer',2,'y = d[s] for d[7:0], s[2:0].',[['d',8],['s',3]],[['y',1]],(d,s)=>[(d>>s)&1]],
+['demux4','1:4 demultiplexer',2,'y[s] = d, other bits 0.',[['d',1],['s',2]],[['y',4]],(d,s)=>[d<<s]],
+['dec24','2:4 decoder with enable',1,'y = 1<<a when en=1, else 0.',[['a',2],['en',1]],[['y',4]],(a,e)=>[e?1<<a:0]],
+['dec38','3:8 decoder',2,'y = 1<<a.',[['a',3]],[['y',8]],a=>[1<<a]],
+['pri4','4-bit priority encoder',2,'y = index of highest set bit, v = any bit set.',[['d',4]],[['y',2],['v',1]],d=>[d?31-Math.clz32(d):0,+(d>0)]],
+['cmp4','4-bit comparator',1,'gt, eq, lt flags for a vs b.',[['a',4],['b',4]],[['gt',1],['eq',1],['lt',1]],(a,b)=>[+(a>b),+(a==b),+(a<b)]],
+['bin2gray','Binary to Gray code',2,'g = a ^ (a>>1).',[['a',4]],[['g',4]],a=>[a^(a>>1)]],
+['gray2bin','Gray to binary',3,'b[3]=g[3]; b[i]=b[i+1]^g[i].',[['g',4]],[['b',4]],g=>{let b=0;for(let i=3;i>=0;i--)b|=((((b>>(i+1))&1)^((g>>i)&1))<<i);return[b]}],
+['rotl4','Rotate left',2,'y = a rotated left by s positions (4-bit).',[['a',4],['s',2]],[['y',4]],(a,s)=>[((a<<s)|(a>>(4-s)))&15]],
+['shl4','Logical shift left',1,'y = a << s (4-bit).',[['a',4],['s',2]],[['y',4]],(a,s)=>[a<<s]],
+['brev8','Bit reverse (8-bit)',2,'y[i] = a[7-i].',[['a',8]],[['y',8]],a=>{let r=0;for(let i=0;i<8;i++)r|=((a>>i)&1)<<(7-i);return[r]}],
+['pop8','Population count',3,'n = number of 1 bits in a (8-bit).',[['a',8]],[['n',4]],a=>[pc_(a)]],
+['clz4','Leading zeros (4-bit)',3,'n = leading zero count, 4 when a=0.',[['a',4]],[['n',3]],a=>[a?Math.clz32(a)-28:4]],
+['min4','Minimum of two',1,'y = smaller of a and b.',[['a',4],['b',4]],[['y',4]],(a,b)=>[Math.min(a,b)]],
+['max4','Maximum of two',1,'y = larger of a and b.',[['a',4],['b',4]],[['y',4]],(a,b)=>[Math.max(a,b)]],
+['absd4','Absolute difference',2,'y = |a - b|.',[['a',4],['b',4]],[['y',4]],(a,b)=>[Math.abs(a-b)]],
+['mul2','2×2 multiplier',2,'p = a * b (4 bits).',[['a',2],['b',2]],[['p',4]],(a,b)=>[a*b]],
+['mul3','3×3 multiplier',3,'p = a * b (6 bits).',[['a',3],['b',3]],[['p',6]],(a,b)=>[a*b]],
+['seg7','BCD to 7-segment',2,'seg[6:0]=abcdefg for digits 0-9 (0x7E,30,6D,79,33,5B,5F,70,7F,7B); 0 otherwise.',[['d',4]],[['seg',7]],d=>[[0x7e,0x30,0x6d,0x79,0x33,0x5b,0x5f,0x70,0x7f,0x7b][d]||0]],
+['satadd4','Saturating adder',3,'y = min(a+b, 15).',[['a',4],['b',4]],[['y',4]],(a,b)=>[Math.min(a+b,15)]],
+['prime4','Prime detector',2,'y=1 when a is 2,3,5,7,11 or 13.',[['a',4]],[['y',1]],a=>[+[2,3,5,7,11,13].includes(a)]],
+['pow2','Power-of-two detector',3,'y=1 when exactly one bit of a is set.',[['a',4]],[['y',1]],a=>[+(pc_(a)==1)]],
+['alu4','4-bit ALU',2,'op 0:add 1:sub 2:and 3:or (4-bit result).',[['a',4],['b',4],['op',2]],[['y',4]],(a,b,o)=>[[a+b,a-b,a&b,a|b][o]]],
+['thermo','Thermometer code',2,'2-bit a → 3-bit: 0→000, 1→001, 2→011, 3→111.',[['a',2]],[['y',3]],a=>[(1<<a)-1]],
+['ham74','Hamming(7,4) encoder',3,'y = {d3,d2,d1,p4,d0,p2,p1}; p1=d0^d1^d3, p2=d0^d2^d3, p4=d1^d2^d3.',[['d',4]],[['y',7]],d=>{const b=i=>(d>>i)&1,p1=b(0)^b(1)^b(3),p2=b(0)^b(2)^b(3),p4=b(1)^b(2)^b(3);return[p1|p2<<1|b(0)<<2|p4<<3|b(1)<<4|b(2)<<5|b(3)<<6]}],
+['bshr8','Barrel shifter (right)',3,'y = a >> s for 8-bit a, s[2:0].',[['a',8],['s',3]],[['y',8]],(a,s)=>[a>>s]],
+['add8','8-bit adder',2,'s[8:0] = a + b.',[['a',8],['b',8]],[['s',9]],(a,b)=>[a+b]],
+['mod3','Modulo 3',3,'r = a % 3 (4-bit a).',[['a',4]],[['r',2]],a=>[a%3]],
+['isqrt4','Integer square root',3,'r = floor(sqrt(a)).',[['a',4]],[['r',2]],a=>[Math.floor(Math.sqrt(a))]],
+['ovf4','Signed overflow flag',3,'v=1 when signed 4-bit a+b overflows.',[['a',4],['b',4]],[['v',1]],(a,b)=>{const s=x=>x>7?x-16:x,t=s(a)+s(b);return[+(t>7||t<-8)]}]];
+const SEQ=[
+['dffe','D flip-flop with enable',1,'q holds unless en=1, then q <= d.',[['d',1],['en',1]],[['q',1]],0,(s,[d,e])=>e?d:s,s=>[s]],
+['tff','T flip-flop',1,'q toggles when t=1.',[['t',1]],[['q',1]],0,(s,[t])=>s^t,s=>[s]],
+['updown4','Up/down counter',2,'up=1 counts up, up=0 counts down (wraps).',[['up',1]],[['q',4]],0,(s,[u])=>md(s+(u?1:-1),4),s=>[s]],
+['loadcnt4','Loadable counter',2,'ld=1 loads d, otherwise count up.',[['ld',1],['d',4]],[['q',4]],0,(s,[l,d])=>l?d:md(s+1,4),s=>[s]],
+['mod10','BCD (mod-10) counter',2,'Counts 0..9 then back to 0.',[],[['q',4]],0,s=>s==9?0:s+1,s=>[s]],
+['ring4','Ring counter',2,'Reset to 0001, rotate left every clock.',[],[['q',4]],1,s=>((s<<1)|(s>>3))&15,s=>[s]],
+['johnson4','Johnson counter',2,'Reset 0000; shift left, feed inverted MSB into bit 0.',[],[['q',4]],0,s=>((s<<1)&15)|((~s>>3)&1),s=>[s]],
+['lfsr4','4-bit LFSR',3,'Reset 0001. Next = {q[2:0], q[3]^q[2]}.',[],[['q',4]],1,s=>((s<<1)&15)|(((s>>3)^(s>>2))&1),s=>[s]],
+['accum4','Accumulator',2,'q <= q + d (wraps at 16).',[['d',4]],[['q',4]],0,(s,[d])=>(s+d)&15,s=>[s]],
+['clkdiv4','Clock divide by 4',3,'2-bit counter; output o is its MSB.',[],[['o',1]],0,s=>(s+1)&3,s=>[s>>1]],
+['edge1','Rising-edge pulse',3,'p is registered: 1 for one clock after x goes 0→1.',[['x',1]],[['p',1]],0,(s,[x])=>((x&~s&1)<<1)|x,s=>[(s>>1)&1]]];
+function tbOuts(outs,ex){return outs.map((o,i)=>`${o[0]}!==${o[1]}'d${md(ex[i],o[1])}`).join('||')}
+const decl=(a,k)=>a.map(x=>`${k} [${x[1]-1}:0] ${x[0]};`).join(' ');
+function mkComb(s){const[m,t,L,d,ins,outs,fn]=s,tot=ins.reduce((a,x)=>a+x[1],0),N=tot<=6?1<<tot:40;let b=`module tb; ${decl(ins,'reg')} ${decl(outs,'wire')} integer e=0;\n ${m} d(${[...ins,...outs].map(x=>x[0]).join(',')});\n initial begin\n`;
+ for(let k=0;k<N;k++){let v=tot<=6?k:(k*k*7+k*131+5)%(2**tot);const vs=ins.map(x=>{const r=v%2**x[1];v=Math.floor(v/2**x[1]);return r});b+=`  ${ins.map((x,i)=>`${x[0]}=${vs[i]};`).join('')} #1; if(${tbOuts(outs,fn(...vs))}) e=e+1;\n`}
+ b+=` if(e==0) $display("ALL PASS"); else $display("FAIL %0d mismatches",e);\n $finish;\n end\nendmodule`;
+ const pt=[...ins.map(x=>`input [${x[1]-1}:0] ${x[0]}`),...outs.map(x=>`output [${x[1]-1}:0] ${x[0]}`)].join(', ');
+ return{id:'g_'+m,t,L,d:`${d} Module "${m}", ports: ${[...ins,...outs].map(x=>x[0]+'['+x[1]+']').join(', ')}. Add "reg" to an output if you drive it from always.`,f:[{n:m+'.v',c:`module ${m}(${pt});\n  // TODO\nendmodule`}],tb:b,h:`-- ${m}: entity + architecture`}}
+function mkSeq(s){const[m,t,L,d,ins,outs,init,nx,out]=s;let st=init,b=`module tb; reg clk=0,rst=1; ${decl(ins,'reg')} ${decl(outs,'wire')} integer e=0;\n ${m} d(clk,rst${[...ins,...outs].map(x=>','+x[0]).join('')}); always #5 clk=~clk;\n initial begin\n`;
+ for(let c=0;c<24;c++){const r=c<2||c==15?1:0,vs=ins.map((x,i)=>(c*7+i*5+(c>>2)*3)%(2**x[1]));st=r?init:nx(st,vs);b+=`  rst=${r};${ins.map((x,i)=>` ${x[0]}=${vs[i]};`).join('')} @(posedge clk); #1; if(${tbOuts(outs,out(st))}) e=e+1;\n`}
+ b+=` if(e==0) $display("ALL PASS"); else $display("FAIL %0d mismatches",e);\n $finish;\n end\nendmodule`;
+ const pt=['input clk','input rst',...ins.map(x=>`input [${x[1]-1}:0] ${x[0]}`),...outs.map(x=>`output reg [${x[1]-1}:0] ${x[0]}`)].join(', ');
+ return{id:'s_'+m,t,L,d:`${d} Synchronous reset to ${init}. Module "${m}", ports: clk, rst${[...ins,...outs].map(x=>', '+x[0]+'['+x[1]+']').join('')}.`,f:[{n:m+'.v',c:`module ${m}(${pt});\n  // TODO\nendmodule`}],tb:b,h:`-- ${m}: process(clk)`}}
+PROBS.push(...COMB.map(mkComb),...SEQ.map(mkSeq));
+const MCQ=[
+['Which keyword declares a variable that holds its value inside an always block?',['wire','reg','assign','module'],1,'reg stores a value; wire is just a connection.'],
+['A combinational always block should use which sensitivity list?',['@(posedge clk)','@(*)','@(negedge rst)','none'],1,'@(*) re-runs when any input changes.'],
+['In a clocked block you should assign with:',['= (blocking)','<= (non-blocking)','assign','force'],1,'Non-blocking updates all registers together at the clock edge.'],
+['What does 4\'b1010 mean?',['4-bit binary 1010','4 decimal 1010','Hex A','Bit 4 set'],0,'Size\'base value: 4 bits, binary, 1010 (decimal 10).'],
+['Which statement describes a latch inferred by mistake?',['Missing else in a combinational block','Using posedge','Using a case default','Using assign'],0,'If an output is not assigned in every branch, hardware must remember it.'],
+['#10 in a testbench means:',['Repeat 10 times','Wait 10 time units','Bit 10','Delay 10 clocks'],1,'# is a time delay.'],
+['Which is the correct clock generator?',['always #5 clk = ~clk;','always clk = ~clk;','initial clk = 1;','assign clk = 5;'],0,'Toggles every 5 units, giving a period of 10.'],
+['{a, b} is called:',['Replication','Concatenation','Parameter','Delay'],1,'Concatenation joins bits.'],
+['{4{1\'b1}} equals:',['4\'b0001','4\'b1111','4\'b1000','1\'b1'],1,'Replication repeats the value 4 times.'],
+['assign statements describe:',['Sequential code run once','Continuous combinational logic','A testbench delay','A memory'],1,'The output follows the inputs at all times.'],
+['Which module has no ports?',['A flip-flop','A testbench','An adder','A mux'],1,'A testbench drives and watches a design from inside.'],
+['What does $finish do?',['Prints text','Ends the simulation','Resets signals','Stops the clock only'],1,'It stops the simulator.'],
+['A synchronous reset is checked:',['At any time','Only on the clock edge','Only at time 0','Never'],1,'It sits inside @(posedge clk).'],
+['An asynchronous reset appears in the sensitivity list as:',['@(posedge clk)','@(posedge clk or negedge rst_n)','@(*)','@(rst)'],1,'The reset edge can act without a clock.'],
+['A Moore FSM output depends on:',['State only','State and input','Input only','Clock only'],0,'Mealy uses state and input.'],
+['A 3-bit counter has how many states?',['3','6','8','16'],2,'2^3 = 8.'],
+['Which gate primitive is valid in Verilog?',['nand g1(y,a,b);','nandgate(y,a,b)','y = nand a b;','gate nand'],0,'Primitives list the output first.'],
+['Structural modeling means:',['Describing with equations','Connecting module instances','Using initial blocks','Writing a testbench'],1,'You wire sub-blocks together.'],
+['Which is positional vs named?',['ha u(.a(x),.b(y))  is named','ha u(x,y)  is named','Both named','Both positional'],0,'.port(signal) is named connection.'],
+['In VHDL the equivalent of reg/wire is:',['signal','module','assign','always'],0,'signal (or variable inside a process).'],
+['In VHDL a clocked process uses:',['if rising_edge(clk) then','always @(posedge clk)','assign','initial'],0,'rising_edge detects the clock edge.'],
+['Why add a default in a case statement?',['It is required by syntax','Avoids latches and covers unused values','Speeds up simulation','Adds a clock'],1,'Every input combination should give an output.'],
+['reg [7:0] mem [0:15]; declares:',['16 bytes of memory','8 words of 16 bits','A single 8-bit reg','A parameter'],0,'16 words, each 8 bits wide.'],
+['Which is NOT synthesizable in normal RTL?',['always @(posedge clk)','#10 delay','assign','case'],1,'Delays are for simulation only.']];
+const PTS=k=>k=='m'?1:3;
+/* ---- slides ---- */
+const EX=[
+{t:'Verilog & VHDL: Hardware Description',pts:['HDL describes hardware, not a program that runs top to bottom.','Same design can be simulated, then synthesized to FPGA or ASIC.','Flow: Specify → Write RTL → Testbench → Simulate → Synthesize → Implement.','Today: concepts, then code, then live problem solving.']},
+{t:'Verilog vs VHDL',tab:'            Verilog          VHDL\nStyle       C-like, compact  Ada-like, strict\nTypes       wire / reg       signal / std_logic\nModule      module..endmodule entity + architecture\nProcess     always @(...)    process(...)\nAssign      assign / = / <=  <= (signal) := (var)\nCase        not sensitive    keywords case-insensitive',pts:['Both are industry standards; learn one well, the ideas transfer.']},
+{t:'Numbers, data types & operators',pts:['Literals: 8\'hFF, 4\'b1010, 3\'d5 (size \' base value).','Vectors: [7:0] is 8 bits, bit 7 is MSB.','Arithmetic + - * / %   Logic & | ^ ~   Reduction &a |a ^a','Compare == != < >   Shift << >>   Concatenate {a,b}   Replicate {4{a}}','Conditional: y = s ? a : b;']},
+{t:'Blocking vs non-blocking',pts:['= executes in order (use in combinational blocks).','<= schedules updates together at the end of the time step (use in clocked blocks).','Mixing them on one signal causes simulation/synthesis mismatches.'],code:'// swap using non-blocking\nalways @(posedge clk) begin\n  a <= b;\n  b <= a;   // both read OLD values\nend'},
+{t:'How the simulator thinks',pts:['Events: a signal changes → blocks sensitive to it run.','Time advances only when nothing else is ready.','Non-blocking updates apply after active events settle (delta cycles).','The Lab simulator is 2-state (0/1); real tools also show X and Z.']},
+{t:'Testbench anatomy',pts:['No ports; declare regs for inputs, wires for outputs.','Instantiate the DUT, generate a clock, apply stimulus in initial.','Self-checking: compare to expected and print ALL PASS / FAIL.','Use loops for exhaustive tests of small designs.'],code:'module tb;\n  reg a,b; wire y; integer i, e=0;\n  and2 dut(a,b,y);\n  initial begin\n    for (i=0;i<4;i=i+1) begin\n      {a,b} = i; #1;\n      if (y !== (a&b)) e = e+1;\n    end\n    $display(e==0 ? "ALL PASS" : "FAIL");\n    $finish;\n  end\nendmodule'},
+{t:'Common mistakes',pts:['Missing semicolon or endmodule (the Lab shows file:line).','Latch from an incomplete if / case.','Using = in clocked logic, or <= in combinational logic.','Port width mismatch when instantiating.','Forgetting reset, so state starts unknown.','Testbench with no $finish runs forever.']},
+{t:'Join the class'},{t:'Summary & next steps',pts:['Dataflow → Behavioral → RTL → Structural → Testbench → FSM.','Practice: 50+ programs from gates to FSMs and arithmetic.','Live assessment: MCQ + programs, secure full screen, report.','Projects: ALU, traffic-light FSM, RAM.']}];
+let DECK=[],si=0;
+function buildDeck(){DECK=[EX[0],EX[1],EX[2],...LESSONS.slice(0,4).map((l,i)=>({t:l.t,pts:l.pts,tab:l.tab,code:l[lang],li:LESSONS.indexOf(l)})),EX[3],LESSONS[4]&&{t:LESSONS[4].t,pts:LESSONS[4].pts,code:LESSONS[4][lang],li:4},EX[4],EX[5],{t:LESSONS[5].t,pts:LESSONS[5].pts,code:LESSONS[5][lang],li:5},{t:LESSONS[6].t,pts:LESSONS[6].pts,code:LESSONS[6][lang],li:6},EX[6],EX[7],EX[8]].filter(Boolean)}
+let room=null,SHARE=null,SUBS=[],PBS=[],pbDown=0,pbLast,pbCol='#2563eb',pbSB=[],pbT=0;
+function portrait(){return !document.body.classList.contains('pres')&&innerWidth<700}
+function rSlides(){buildDeck();if(si>=DECK.length)si=0;$('#slides').innerHTML=`<div class="row"><button class="btn s" onclick="sl(-1)">◀</button><b id="sn"></b><button class="btn s" onclick="sl(1)">▶</button><span class="sp"></span><label class="mut"><input type="checkbox" id="fol" checked> follow</label><button class="btn s" onclick="qr()">📱 QR</button><button class="btn s" onclick="document.getElementById('slides').requestFullscreen&&document.getElementById('slides').requestFullscreen().catch(()=>{})">⛶</button></div><div id="sw" style="position:relative;overflow:hidden"><div id="stg" style="position:absolute;top:0;left:0;transform-origin:0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden"></div></div>
+<div class="card"><div class="row"><b>✍ Class board</b><span class="sp"></span>${['#2563eb','#e11d48','#16a34a','#111827'].map(c=>`<button class="ft" style="background:${c};width:26px;height:26px;padding:0" onclick="pbCol='${c}'"></button>`).join('')}<button class="btn s" onclick="pbClear(true)">Clear</button></div><canvas id="pb" width="800" height="440" style="width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none"></canvas><div class="mut">${room?'Everyone in the class can write live.':'Local only (live sharing needs the page opened in Claude).'}</div></div>`;drawSlide();pbInit()}
+function drawSlide(){const s=DECK[si],P=portrait(),W=P?640:1360,H=P?900:768,sw=$('#sw'),st=$('#stg');if(!st)return;st.style.width=W+'px';st.style.height=H+'px';st.style.padding=P?'24px 28px':'34px 48px';
+ st.innerHTML=`<span class="tag">${si+1} / ${DECK.length}</span><h2 style="font-size:${P?30:42}px;margin:8px 0 12px">${esc(s.t)}</h2>`+(s.pts?`<ul style="font-size:${P?20:26}px;line-height:1.4;margin:0 0 10px;padding-left:24px">${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:'')+(s.tab?`<pre style="font-size:${P?12:19}px">${esc(s.tab)}</pre>`:'')+(s.code?`<pre style="font-size:${P?13:20}px">${esc(s.code)}</pre>`:'')+(s.li!=null?`<button class="btn" style="font-size:${P?16:22}px" onclick="tryL(${s.li})">▶ Try in Lab</button>`:'')+(s.t=='Join the class'?`<div style="text-align:center"><div id="qc2" style="display:inline-block;padding:10px;background:#fff;margin-top:6px"></div><p style="font-size:${P?18:24}px">Scan, open <b>Live</b>, enter your name, press Join.</p></div>`:'');
+ if(s.t=='Join the class')try{new QRCode($('#qc2'),{text:location.href.split('#')[0],width:P?200:300,height:P?200:300})}catch(e){}
+ const sc=Math.min(sw.clientWidth/W,(innerHeight-(document.fullscreenElement?90:260))/H,1.6);st.style.transform=`scale(${sc})`;sw.style.height=H*sc+'px';st.style.left=Math.max(0,(sw.clientWidth-W*sc)/2)+'px';$('#sn').textContent=s.t.slice(0,26);}
+function sl(d,from){si=Math.max(0,Math.min(DECK.length-1,si+d));drawSlide();if(isHost&&room)room.emit('slide',{i:si}).catch(()=>{})}
+addEventListener('keydown',e=>{if(tab=='slides'&&!/TEXTAREA|INPUT/.test(e.target.tagName)){if(e.key=='ArrowRight'||e.key==' ')sl(1);if(e.key=='ArrowLeft')sl(-1)}});addEventListener('resize',()=>tab=='slides'&&drawSlide());document.addEventListener('fullscreenchange',()=>tab=='slides'&&setTimeout(drawSlide,100));
+function pbDraw(s){const c=$('#pb');if(!c)return;const x=c.getContext('2d');x.strokeStyle=s.c;x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(s.a*800,s.b*440);x.lineTo(s.x*800,s.y*440);x.stroke()}
+function pbInit(){const c=$('#pb');PBS.forEach(pbDraw);const p=e=>{const r=c.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]};
+ const em=(a,b)=>{const s={c:pbCol,a:a[0],b:a[1],x:b[0],y:b[1]};PBS.push(s);pbDraw(s);pbSB.push(s);if(!pbT)pbT=setTimeout(()=>{pbT=0;room&&room.emit('seg',{s:pbSB.splice(0)}).catch(()=>{})},60)};
+ c.onpointerdown=e=>{pbDown=1;c.setPointerCapture(e.pointerId);pbLast=p(e);em(pbLast,pbLast);e.preventDefault()};c.onpointermove=e=>{if(!pbDown)return;const q=p(e);em(pbLast,q);pbLast=q};c.onpointerup=c.onpointercancel=()=>pbDown=0}
+function pbClear(send){PBS=[];const c=$('#pb');c&&c.getContext('2d').clearRect(0,0,800,440);if(send&&room)room.emit('clr',{}).catch(()=>{})}
+function qr(){const o=$('#qm');o&&o.remove();const m=document.createElement('div');m.id='qm';m.style.cssText='position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center';m.onclick=()=>m.remove();m.innerHTML=`<div style="background:#fff;color:#000;padding:18px;border-radius:14px;text-align:center"><b>Scan to join the class</b><br><div id="qc" style="display:inline-block;padding:8px;margin:8px"></div><div style="font-size:12px;max-width:260px;word-break:break-all">${esc(location.href.split('#')[0])}</div><div>Open → Live → name → Join (tap to close)</div></div>`;document.body.appendChild(m);try{new QRCode($('#qc'),{text:location.href.split('#')[0],width:240,height:240})}catch(e){}}
+/* ---- practice with filter + MCQ ---- */
+let pfL=0,mcqOn=0;
+function rPrac(){const L=['','Basic','Intermediate','Advanced'],list=PROBS.filter(p=>!pfL||p.L==pfL);$('#prac').innerHTML=`<div class="card"><b>Practice · ${PROBS.length} programs · ${MCQ.length} MCQs</b><div class="row"><select onchange="pfL=+this.value;mcqOn=0;rPrac()"><option value="0">All levels</option>${[1,2,3].map(i=>`<option value="${i}" ${pfL==i?'selected':''}>${L[i]}</option>`).join('')}</select><button class="btn s" onclick="mcqOn=!mcqOn;rPrac()">${mcqOn?'Programs':'MCQ quiz'}</button></div></div>`+(mcqOn?MCQ.map((m,i)=>`<div class="card"><b>${i+1}. ${esc(m[0])}</b>${m[1].map((o,j)=>`<button class="btn s" style="display:block;width:100%;margin:5px 0;text-align:left" onclick="mcqA(this,${i},${j})">${esc(o)}</button>`).join('')}<div class="mut"></div></div>`).join(''):list.map(p=>`<div class="card"><b>${solved[p.id]?'✅ ':''}${esc(p.t)}</b> <span class="tag L${p.L}">${L[p.L]}</span><div class="mut">${esc(p.d)}</div><button class="btn s" onclick="openP('${p.id}')">Open</button></div>`).join(''))}
+function mcqA(b,i,j){const m=MCQ[i],c=b.parentElement;c.querySelectorAll('button').forEach((x,k)=>{x.disabled=1;if(k==m[2])x.style.borderColor='#16a34a';else if(k==j)x.style.borderColor='#e11d48'});c.lastChild.textContent=(j==m[2]?'✅ ':'❌ ')+m[3]}
+/* ---- live assessment ---- */
+const bd=()=>BOARD.filter(b=>LIVE&&b.qid==LIVE.id),maxS=items=>items.reduce((s,x)=>s+PTS(x.k),0),scoreOf=(r,items)=>items.reduce((s,x,i)=>s+(r&&r[i]?PTS(x.k):0),0);
+async function initLive(){try{const c=window.claude&&await window.claude.use('db'),u=window.claude&&await window.claude.use('user');window.claude&&window.claude.use('room').then(r=>{room=r;if(!r)return;r.on('slide',m=>{const d=m.data||m;if(!isHost&&tab=='slides'&&$('#fol')&&$('#fol').checked){si=d.i;drawSlide()}});r.on('seg',m=>{const d=m.data||m;(d.s||[]).forEach(s=>{PBS.push(s);pbDraw(s)})});r.on('clr',()=>pbClear(false));if(tab=='slides')rSlides()}).catch(()=>{});
+ if(!c||!u)return;db=c;uid=await u.id();isHost=await u.canEdit();
+ db.doc('live/cur').onSnapshot(s=>{LIVE=s.exists?s.data():null;if(tab=='live'&&!secure)rLive()},()=>{});db.collection('board').onSnapshot(s=>{BOARD=s.docs.map(d=>d.data());if(tab=='live')rBoard()},()=>{});
+ db.doc('share/cur').onSnapshot(s=>{SHARE=s.exists?s.data():null;if(tab=='live'&&!secure)rLive()},()=>{});if(isHost)db.collection('subs').onSnapshot(s=>{SUBS=s.docs.map(d=>d.data());if(tab=='live'&&!secure)rLive()},()=>{})}catch(e){}}
+function rLive(){const el=$('#live');if(!db){el.innerHTML=`<div class="card"><b>Live assessment</b><div class="mut">Live rooms need this page opened from Claude while signed in. Slides, Lab, Practice and Projects work offline.</div></div>`;return}
+ const open=LIVE&&LIVE.open,L=['','Basic','Intermediate','Advanced'],opts=n=>[0,1,2,3,5,8,10,15].map(i=>`<option value="${i}">${i}</option>`).join('');
+ el.innerHTML=`<div class="card"><b>🏆 Live assessment</b>`+(isHost?`<div class="row"><label>MCQs <select id="nm1">${opts()}</select></label><label>Programs <select id="np">${opts()}</select></label><label>Level <select id="lv"><option value="0">Mixed</option>${[1,2,3].map(i=>`<option value="${i}">${L[i]}</option>`).join('')}</select></label><label>Minutes <select id="lm"><option>10</option><option>20</option><option>30</option><option>45</option><option>60</option></select></label></div><div class="mut">Or choose exact programs (overrides the count):</div><select id="pm" multiple size="5" style="width:100%">${PROBS.map(p=>`<option value="${p.id}">${esc(p.t)} · ${L[p.L]}</option>`).join('')}</select><div class="row"><button class="btn" onclick="post()">Post assessment</button><button class="btn r" onclick="endC()">End</button><button class="btn s" onclick="qr()">📱 QR</button><button class="btn s" onclick="report()">📄 Report</button><button class="btn s" onclick="shareFiles()">📁 Share Lab files</button></div><div class="mut">${open?'Live now: '+LIVE.items.length+' questions, '+maxS(LIVE.items)+' points.':'Not live.'}</div>`:`<div class="row"><input id="nm" placeholder="Your name" value="${esc(name)}" maxlength="24"></div>${open?`<div class="mut">${LIVE.items.length} questions · ${maxS(LIVE.items)} points · ${LIVE.min} min. Secure full screen: leaving it is recorded.</div><button class="btn" onclick="join()">Join & start</button>`:'<div class="mut">Waiting for the teacher to post.</div>'}`)+`</div>`+
+ (SHARE?`<div class="card"><b>📁 Shared by ${esc(SHARE.by||'teacher')}</b><div class="mut">${SHARE.files.map(f=>esc(f.n)).join(', ')}</div><div class="row"><button class="btn s" onclick="setFiles(SHARE.files);show('lab')">Open in Lab</button><button class="btn s" onclick="saveShared()">Download</button></div></div>`:'')+
+ (!isHost?`<div class="card"><b>Send my program to the teacher</b><div class="mut">Sends the files currently in your Lab.</div><button class="btn s" onclick="sendSub()">Send</button></div>`:`<div class="card"><b>Student submissions (${SUBS.length})</b>${SUBS.map((s,i)=>`<div class="row"><span>${esc(s.name)}</span><span class="sp"></span><button class="btn s" onclick="setFiles(SUBS[${i}].files);show('lab')">Open</button><button class="btn s" onclick="shareSub(${i})">Show class</button></div>`).join('')||'<div class="mut">None yet.</div>'}</div>`)+`<div class="card" id="bd"></div>`;rBoard()}
+function rBoard(){const el=$('#bd');if(!el)return;const rows=bd().sort((a,b)=>(b.score-a.score)||(a.t-b.t)||(a.viol-b.viol)),mx=LIVE?maxS(LIVE.items):0;
+ el.innerHTML='<b>Leaderboard</b>'+(rows.length?'<table><tr><th>#</th><th>Name</th><th>Score</th><th>Time</th><th>⚠</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}${i==0&&r.score?' 🥇':''}</td><td>${esc(r.name)}${r.done?'':' …'}</td><td>${r.score}/${mx}</td><td>${Math.floor(r.t/60000)}:${String(Math.floor(r.t/1000)%60).padStart(2,'0')}</td><td>${r.viol}</td></tr>`).join('')+'</table>':'<div class="mut">Nobody has joined yet.</div>')}
+async function post(){const nm=+$('#nm1').value,np=+$('#np').value,lv=+$('#lv').value,sel=[...$('#pm').selectedOptions].map(o=>o.value),shuf=a=>[...a].sort(()=>Math.random()-.5);
+ let ps=sel.length?sel:shuf(PROBS.filter(p=>!lv||p.L==lv)).slice(0,np).map(p=>p.id);const items=[...shuf(MCQ.map((_,i)=>i)).slice(0,nm).map(i=>({k:'m',i})),...ps.map(id=>({k:'p',id}))];if(!items.length)return;
+ try{await db.doc('live/cur').set({id:'q'+Date.now(),items,at:Date.now(),min:+$('#lm').value,open:true})}catch(e){note('Only the teacher can post.')}}
+function note(m){const o=$('#bd');if(o)o.insertAdjacentHTML('afterbegin',`<div class="err">${esc(m)}</div>`)}
+async function shareFiles(){const f=files.slice(0,6).map(x=>({n:x.n,c:x.c.slice(0,12000)}));try{await db.doc('share/cur').set({at:Date.now(),by:'Teacher',files:f});note('Shared '+f.length+' file(s) with the class.')}catch(e){note('Could not share.')}}
+async function shareSub(i){try{await db.doc('share/cur').set({at:Date.now(),by:SUBS[i].name,files:SUBS[i].files})}catch(e){}}
+async function sendSub(){const n=($('#nm')&&$('#nm').value||name).trim();if(!n)return note('Enter your name first.');name=n;ls.set('name',n);try{await db.doc('subs/'+uid).set({name:n,at:Date.now(),files:files.slice(0,6).map(x=>({n:x.n,c:x.c.slice(0,12000)}))});note('Sent to the teacher.')}catch(e){note('Could not send.')}}
+async function saveShared(){const d=await window.claude.use('downloads').catch(()=>null);if(!d)return note('Download is unavailable here.');for(const f of SHARE.files)try{await d.save({filename:f.n,data:f.c})}catch(e){}}
+function wr(done){if(!db||!secure)return;const s=secure;db.doc('board/'+uid).set({qid:s.q.id,name:s.name,res:s.res,score:scoreOf(s.res,s.items),t:s.lt||0,viol:s.vn,done:done?1:0}).catch(()=>{})}
+function join(){const n=($('#nm').value||'').trim().slice(0,24);if(!n)return note('Enter your name.');name=n;ls.set('name',n);lang='v';$('#lang').value='v';secure={q:LIVE,name:n,items:LIVE.items,vn:0,res:{},idx:0,start:Date.now(),lt:0,done:0};document.body.classList.add('sec');goFS();wr();tab='lab';for(const[k]of TABS)$('#'+k).hidden=k!='lab';sItem();
+ clearInterval(tick);tick=setInterval(()=>{const l=secure.start+secure.q.min*60000-Date.now(),e=$('#stm');if(e)e.textContent=l>0?'⏱ '+Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0'):'⏱ time up';if(l<=0&&!secure.done)endAll()},500)}
+function hdr(){const s=secure;return`<div class="row"><b>🔒 Question ${s.idx+1}/${s.items.length}</b><span class="sp"></span><span class="tag" id="stm"></span><span class="tag">⚠ <span id="svn">${s.vn}</span></span></div><div id="warn" hidden><b>Violation recorded.</b> <button class="btn s" onclick="goFS()">Return to full screen</button></div>`}
+function sItem(){const s=secure;if(s.done)return;if(s.idx>=s.items.length)return endAll();const it=s.items[s.idx];s.busy=0;
+ if(it.k=='m'){const m=MCQ[it.i];$('#lab').innerHTML=hdr()+`<div class="card"><b>${esc(m[0])}</b>${m[1].map((o,i)=>`<button class="btn s" style="display:block;width:100%;margin:6px 0;text-align:left" onclick="mans(${i})">${esc(o)}</button>`).join('')}<div id="fb" class="mut"></div></div>`}
+ else{const p=PROBS.find(x=>x.id==it.id);s.p=p;files=s.files=JSON.parse(JSON.stringify(p.f));cur=0;lastRun=null;rLab();$('#lab').insertAdjacentHTML('beforeend','<div class="row"><button class="btn s" onclick="skip()">Skip →</button></div>')}}
+function mans(i){const s=secure,m=MCQ[s.items[s.idx].i];if(s.busy)return;s.busy=1;const ok=i==m[2];s.res[s.idx]=ok?1:0;if(ok)s.lt=Date.now()-s.start;wr();$('#fb').innerHTML=(ok?'✅ Correct. ':'❌ Answer: '+esc(m[1][m[2]])+'. ')+esc(m[3])+'<br><button class="btn" onclick="secure.idx++;sItem()">Next</button>'}
+function skip(){const s=secure;if(s.res[s.idx]===undefined)s.res[s.idx]=0;wr();s.idx++;sItem()}
+function finish(late){const s=secure;if(!s||s.done)return;if(late)return endAll();if(s.busy)return;s.busy=1;s.res[s.idx]=1;s.lt=Date.now()-s.start;wr();const o=$('#out');o&&o.insertAdjacentHTML('beforeend','<div class="okc">Solved! Next question…</div>');setTimeout(()=>{s.idx++;sItem()},1200)}
+function endAll(){const s=secure;if(!s||s.done)return;s.done=1;clearInterval(tick);wr(1);const sc=scoreOf(s.res,s.items);$('#lab').innerHTML=`<div class="card"><h2>Finished 🎉</h2><p>Score <b>${sc}/${maxS(s.items)}</b> · violations ${s.vn} · last answer at ${Math.floor(s.lt/60000)}:${String(Math.floor(s.lt/1000)%60).padStart(2,'0')}</p><button class="btn" onclick="exitS()">Back to class</button></div>`}
+function exitS(){clearInterval(tick);secure=null;document.body.classList.remove('sec');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setFiles(lang=='v'?VF:HF);show('live')}
+function report(){const el=$('#bd');if(!LIVE)return;const rows=bd().sort((a,b)=>(b.score-a.score)||(a.t-b.t)),it=LIVE.items,mx=maxS(it),nm=x=>x.k=='m'?'MCQ: '+MCQ[x.i][0].slice(0,40):(PROBS.find(p=>p.id==x.id)||{t:x.id}).t;
+ const pct=it.map((x,i)=>rows.length?Math.round(rows.filter(r=>r.res&&r.res[i]).length/rows.length*100):0),avg=rows.length?(rows.reduce((s,r)=>s+r.score,0)/rows.length).toFixed(1):0;
+ el.innerHTML=`<b>📄 Assessment report</b><div class="mut">${rows.length} students · average ${avg}/${mx} · violations total ${rows.reduce((s,r)=>s+r.viol,0)}</div><div style="overflow-x:auto"><table><tr><th>#</th><th>Name</th><th>Score</th><th>%</th><th>Time</th><th>⚠</th>${it.map((x,i)=>`<th title="${esc(nm(x))}">Q${i+1}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.score}</td><td>${Math.round(r.score/mx*100)}</td><td>${Math.round(r.t/1000)}s</td><td>${r.viol}</td>${it.map((x,k)=>`<td>${r.res&&r.res[k]?'✓':'✗'}</td>`).join('')}</tr>`).join('')}<tr><th colspan="6">% correct</th>${pct.map(p=>`<th>${p}</th>`).join('')}</tr></table></div><div class="mut">${it.map((x,i)=>`Q${i+1} ${esc(nm(x))}`).join(' · ')}</div><button class="btn" onclick="csvR()">⬇ Download CSV</button>`;window._rep={rows,it,mx,nm}}
+async function csvR(){const R=window._rep;if(!R)return;const q=v=>'"'+String(v).replace(/"/g,'""')+'"',L=[['Rank','Name','Score','Max','Percent','Seconds','Violations',...R.it.map((x,i)=>'Q'+(i+1)+' '+R.nm(x))].map(q).join(',')];R.rows.forEach((r,i)=>L.push([i+1,r.name,r.score,R.mx,Math.round(r.score/R.mx*100),Math.round(r.t/1000),r.viol,...R.it.map((x,k)=>r.res&&r.res[k]?1:0)].map(q).join(',')));
+ const d=await window.claude.use('downloads').catch(()=>null);if(!d)return note('Download is unavailable here.');try{await d.save({filename:'hdl-assessment-report.csv',data:L.join('\n')})}catch(e){}}
+
+/* ================= v3: topic deck, live waveform, ClassCast live layer (MQTT) ================= */
+const TOPICS=[
+{t:'Introduction & design flow',lv:1,pts:['HDL = Hardware Description Language: you describe circuits, the tools build them.','Flow: Specification → RTL code → Testbench → Simulation → Synthesis → FPGA/ASIC.','Hardware is parallel: every assign and always block runs at the same time.','Verilog is C-like, case-sensitive, and every statement ends with a semicolon.'],tip:['The testbench drives a and the inverter output y follows.','Watch the waveform: y is always the opposite of a.','Edit the code, press ▶ Simulate, and compare.'],code:`module inv(input a, output y);
+  assign y = ~a;
+endmodule
+
+module tb;
+  reg a; wire y;
+  inv dut(a, y);
+  initial begin
+    a = 0; #10 a = 1; #10 a = 0; #10 a = 1; #10 $finish;
+  end
+endmodule`},
+{t:'Modules & ports',lv:1,pts:['A module is a box: name, ports, body, endmodule.','Port directions: input, output, inout. Default type is wire.','Connect by name  u1(.a(x), .y(z))  (safest) or by position.','Every design file has one or more modules; a testbench has none.'],tip:['Named connection .a(a) prevents order mistakes.','The loop applies all 4 input combinations.'],code:`module and2(input a, b, output y);
+  assign y = a & b;
+endmodule
+
+module tb;
+  reg a, b; wire y; integer i;
+  and2 u1(.a(a), .b(b), .y(y));
+  initial begin
+    for (i = 0; i < 4; i = i + 1) begin
+      a = i[1]; b = i[0]; #10;
+      $display("a=%b b=%b y=%b", a, b, y);
+    end
+    $finish;
+  end
+endmodule`},
+{t:'Data types, vectors & literals',lv:1,pts:['wire: connection driven by assign or a module. reg: holds a value in always/initial.','Vectors: reg [7:0] x; bit 7 is MSB, x[3:0] is a part select.','Literals: 8\'hA5 (hex), 4\'b1010 (binary), 3\'d5 (decimal).','Concatenate {a,b}; replicate {4{a}}.','integer is a 32-bit signed variable used for loops.'],tip:['Display formats: %b binary, %h hex, %d decimal.','Swapping nibbles is just a concatenation of part selects.'],code:`module tb;
+  reg [7:0] x; reg [3:0] n; wire [7:0] sw;
+  assign sw = {x[3:0], x[7:4]};
+  initial begin
+    x = 8'hA5; #5;
+    $display("x=%b hex=%h dec=%d", x, x, x);
+    $display("swap nibbles=%h", sw);
+    x = x >> 2; #5 $display("x>>2=%b", x);
+    n = 4'b1010; #5 $display("n=%d {2{n}}=%b", n, {2{n}});
+    $finish;
+  end
+endmodule`},
+{t:'Operators',lv:1,pts:['Bitwise: & | ^ ~ work bit by bit and give a vector.','Logical: && || ! give 1 bit (true/false).','Reduction: &a |a ^a collapse a vector to 1 bit (^a is parity).','Arithmetic + - * / %, relational < > == !=, shifts << >>.','Conditional operator: y = s ? a : b; builds a multiplexer.'],tip:['Compare a&b (bitwise) with a&&b (logical).','Reduction XOR of 4 bits gives odd parity.'],code:`module tb;
+  reg [3:0] a, b; integer i;
+  initial begin
+    a = 4'b1011; b = 4'b0110; #1;
+    $display("a&b=%b a|b=%b a^b=%b ~a=%b", a&b, a|b, a^b, ~a);
+    $display("a+b=%d a-b=%d a*b=%d", a+b, a-b, a*b);
+    $display("&a=%b |a=%b ^a=%b", &a, |a, ^a);
+    $display("a>b=%b a==b=%b", a>b, a==b);
+    for (i = 0; i < 4; i = i + 1) begin a = a + 3; #5; end
+    $finish;
+  end
+endmodule`},
+{t:'Dataflow modeling (assign)',lv:1,pts:['assign describes logic with equations; the output follows inputs continuously.','Ideal for gates, adders, comparators, simple muxes.','Full adder: sum = a^b^cin, cout = ab + cin(a^b).','No clock, no memory: pure combinational logic.'],tip:['The loop counts 0..7 and splits into {a,b,c}.','Check every row against the truth table.'],code:`module fa(input a, b, ci, output s, co);
+  assign s  = a ^ b ^ ci;
+  assign co = (a & b) | (ci & (a ^ b));
+endmodule
+
+module tb;
+  reg a, b, c; wire s, co; integer i;
+  fa u(a, b, c, s, co);
+  initial begin
+    for (i = 0; i < 8; i = i + 1) begin
+      {a, b, c} = i; #10;
+      $display("%b%b%b -> co=%b s=%b", a, b, c, co, s);
+    end
+    $finish;
+  end
+endmodule`},
+{t:'Behavioral modeling (always @*)',lv:2,pts:['always @(*) describes combinational logic with if / case.','Outputs assigned inside always must be declared reg.','Assign every output in every branch, otherwise a latch is inferred.','Always include default in case.','Use blocking = in combinational blocks.'],tip:['The 4:1 mux selects d[s].','Change the default branch and observe the waveform.'],code:`module mux4(input [3:0] d, input [1:0] s, output reg y);
+  always @(*)
+    case (s)
+      2'd0: y = d[0];
+      2'd1: y = d[1];
+      2'd2: y = d[2];
+      default: y = d[3];
+    endcase
+endmodule
+
+module tb;
+  reg [3:0] d; reg [1:0] s; wire y; integer i;
+  mux4 u(d, s, y);
+  initial begin
+    d = 4'b1010;
+    for (i = 0; i < 4; i = i + 1) begin s = i; #10; end
+    d = 4'b0101;
+    for (i = 0; i < 4; i = i + 1) begin s = i; #10; end
+    $finish;
+  end
+endmodule`},
+{t:'Procedural statements: if, case, for',lv:2,pts:['if/else gives priority; case gives parallel selection.','for loops unroll into hardware: the loop bound must be constant.','repeat, while and forever are mostly for testbenches.','begin ... end groups multiple statements.'],tip:['The for loop adds every bit: a population counter.','Try a = 8\'hFF and 8\'h00.'],code:`module popc(input [7:0] a, output reg [3:0] n);
+  integer i;
+  always @(*) begin
+    n = 0;
+    for (i = 0; i < 8; i = i + 1)
+      n = n + a[i];
+  end
+endmodule
+
+module tb;
+  reg [7:0] a; wire [3:0] n;
+  popc u(a, n);
+  initial begin
+    a = 8'b10110111; #10;
+    a = 8'hFF; #10;
+    a = 8'h00; #10;
+    a = 8'h81; #10;
+    $finish;
+  end
+endmodule`},
+{t:'Sequential logic: clocks, registers, reset',lv:2,pts:['Registers update only on a clock edge: always @(posedge clk).','Synchronous reset is checked inside the clocked block; asynchronous adds negedge rst_n.','Use non-blocking <= for every register.','A counter is a register plus an incrementer.','Enable input holds the value when en = 0.'],tip:['Clock period 10: rising edges at 5, 15, 25 ...','q counts only while en = 1, wraps from 15 to 0.'],code:`module counter(input clk, rst, en, output reg [3:0] q);
+  always @(posedge clk)
+    if (rst) q <= 0;
+    else if (en) q <= q + 1;
+endmodule
+
+module tb;
+  reg clk = 0, rst = 1, en = 0; wire [3:0] q;
+  counter dut(clk, rst, en, q);
+  always #5 clk = ~clk;
+  initial begin
+    #12 rst = 0; en = 1;
+    #100 en = 0;
+    #20 $finish;
+  end
+endmodule`},
+{t:'Blocking vs non-blocking',lv:2,pts:['Blocking (=) takes effect immediately, the next line sees the new value.','Non-blocking (<=) schedules the update for the end of the time step.','Swap with <= works; swap with = destroys one value.','Rule: <= for clocked logic, = for combinational logic.','Never mix both styles for one signal.'],tip:['a<=b; b<=a swaps every clock.','c=d; d=c leaves both equal to d.'],code:`module tb;
+  reg clk = 0;
+  reg [3:0] a = 1, b = 2, c = 1, d = 2;
+  always #5 clk = ~clk;
+  always @(posedge clk) begin a <= b; b <= a; end
+  always @(posedge clk) begin c = d; d = c; end
+  initial begin
+    #52 $display("NB: a=%d b=%d | B: c=%d d=%d", a, b, c, d);
+    $finish;
+  end
+endmodule`},
+{t:'Structural & gate-level modeling',lv:2,pts:['Build big blocks by instantiating smaller modules.','A 4-bit ripple adder is four full adders chained by carry wires.','Gate primitives: and, or, nand, nor, xor, xnor, not, buf.','Use wire for internal connections; match port widths.','In the Lab: one module per file with + File.'],tip:['The carry ripples from f0 to f3.','15 + 15 + 1 = 31 → s=1111, carry=1.'],code:`module fa(input a, b, ci, output s, co);
+  assign s = a ^ b ^ ci;
+  assign co = (a & b) | (ci & (a ^ b));
+endmodule
+
+module add4(input [3:0] a, b, input ci, output [3:0] s, output co);
+  wire c1, c2, c3;
+  fa f0(a[0], b[0], ci, s[0], c1);
+  fa f1(a[1], b[1], c1, s[1], c2);
+  fa f2(a[2], b[2], c2, s[2], c3);
+  fa f3(a[3], b[3], c3, s[3], co);
+endmodule
+
+module tb;
+  reg [3:0] a, b; reg ci = 0; wire [3:0] s; wire co;
+  add4 u(a, b, ci, s, co);
+  initial begin
+    a = 3; b = 4; #10 a = 9; b = 7; #10 a = 15; b = 15; ci = 1; #10;
+    $display("%d+%d+%d = %d carry %b", a, b, ci, s, co);
+    $finish;
+  end
+endmodule`},
+{t:'Finite state machines (FSM)',lv:3,pts:['FSM = state register + next-state logic + output logic.','Moore: output depends on state only. Mealy: state and input.','Encode states as parameters or constants, always reset to a known state.','Sequence detector 101 with overlap: states 0,1,2,3.','Draw the state diagram first, then code the case statement.'],tip:['y pulses when the pattern 1-0-1 has just been received.','Overlapping patterns are detected because state 3 jumps back.'],code:`module det(input clk, rst, x, output y);
+  reg [1:0] s;
+  always @(posedge clk)
+    if (rst) s <= 0;
+    else case (s)
+      0: s <= x ? 1 : 0;
+      1: s <= x ? 1 : 2;
+      2: s <= x ? 3 : 0;
+      default: s <= x ? 1 : 2;
+    endcase
+  assign y = (s == 3);
+endmodule
+
+module tb;
+  reg clk = 0, rst = 1, x = 0; wire y; integer i;
+  reg [11:0] pat = 12'b110101011010;
+  det d(clk, rst, x, y);
+  always #5 clk = ~clk;
+  initial begin
+    #12 rst = 0;
+    for (i = 0; i < 12; i = i + 1) begin x = pat[11 - i]; #10; end
+    #20 $finish;
+  end
+endmodule`},
+{t:'Parameters & memories',lv:3,pts:['parameter makes widths reusable: module ram #(parameter W=8).','Memory array: reg [7:0] mem [0:15]; index with an address.','Synchronous write on the clock edge, asynchronous read with assign.','Override at instantiation: ram #(.W(16)) u(...).','Register files and RAMs are the building blocks of CPUs.'],tip:['Four writes, then four reads back.','dout shows the stored value for the address.'],code:`module ram #(parameter W = 8, parameter D = 4)
+  (input clk, we, input [D-1:0] a, input [W-1:0] din, output [W-1:0] dout);
+  reg [W-1:0] mem [0:15];
+  always @(posedge clk) if (we) mem[a] <= din;
+  assign dout = mem[a];
+endmodule
+
+module tb;
+  reg clk = 0, we = 0; reg [3:0] a = 0; reg [7:0] din = 0; wire [7:0] dout; integer i;
+  ram u(clk, we, a, din, dout);
+  always #5 clk = ~clk;
+  initial begin
+    for (i = 0; i < 4; i = i + 1) begin a = i; din = i * 20 + 7; we = 1; #10; end
+    we = 0;
+    for (i = 0; i < 4; i = i + 1) begin a = i; #10; end
+    $finish;
+  end
+endmodule`},
+{t:'Testbench techniques & self-checking',lv:3,pts:['A testbench has no ports: it creates clocks, drives inputs, checks outputs.','$monitor prints whenever a listed value changes; $display prints once.','Self-checking: compare to expected, count errors, print ALL PASS.','Use !== to compare exactly.','Always end with $finish or the simulation never stops.'],tip:['The checker compares the DUT sum to a + b every clock.','Add an intentional bug and watch FAIL appear.'],code:`module tb;
+  reg clk = 0; reg [3:0] a = 0, b = 0; wire [4:0] s; integer errors = 0;
+  assign s = a + b;
+  always #5 clk = ~clk;
+  always @(posedge clk) begin
+    a <= a + 3; b <= b + 5;
+    if (s !== a + b) errors = errors + 1;
+  end
+  initial begin
+    $monitor("t=%0t a=%d b=%d s=%d", $time, a, b, s);
+    #60;
+    if (errors == 0) $display("ALL PASS"); else $display("FAIL");
+    $finish;
+  end
+endmodule`}];
+let ts=1.25;
+function buildDeck(){DECK=[{t:'Verilog HDL Masterclass',lv:0,pts:['13 topics: basics → RTL → FSM → testbench.','Every example runs live: edit the code, press ▶ Simulate, read the waveform.','Practice: '+PROBS.length+' programs · '+MCQ.length+' MCQs · 3 projects.','Live class: students join by QR, solve problems in secure full screen, teacher gets a report.']}];
+ TOPICS.forEach((p,i)=>{DECK.push({t:`${i+1}. ${p.t}`,sub:'Concept',lv:p.lv,pts:p.pts});DECK.push({t:`${i+1}. ${p.t}`,sub:'Example · live simulation',lv:p.lv,pts:p.tip,code:p.code})});
+ DECK.push({t:'Join the class',join:1},{t:'Summary & next steps',lv:0,pts:['Dataflow → Behavioral → RTL → Structural → Testbench → FSM.','Always: reset, defaults, <= in clocked blocks, self-checking testbench.','Practice the problem bank, then the 3 projects.','Live assessment: MCQ + program tasks, leaderboard and report.']})}
+const inv=()=>location.href.split('#')[0]+(rid?'#'+rid:'');
+const LVN=['','Basic','Intermediate','Advanced'];
+function rSlides(){buildDeck();if(si>=DECK.length)si=0;$('#slides').innerHTML=`<div class="row"><button class="btn s" onclick="sl(-1)">◀</button><select id="gj" onchange="si=+this.value;drawSlide()" style="flex:1;min-width:0">${DECK.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.t)}${s.sub?' · '+esc(s.sub):''}</option>`).join('')}</select><button class="btn s" onclick="sl(1)">▶</button><button class="btn s" onclick="ts=Math.max(.8,ts-.1);drawSlide()">A−</button><button class="btn s" onclick="ts=Math.min(1.4,ts+.1);drawSlide()">A+</button><select onchange="document.documentElement.dataset.pal=this.value" aria-label="Colours"><option value="aurora">🎨 Aurora</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option></select><button class="btn s" onclick="qr()">📱</button><button class="btn s" onclick="toggleBoard()">✍</button><button class="btn" onclick="present()">🎬 Present</button><button class="btn s" onclick="var e=document.getElementById('slides');e.requestFullscreen&&e.requestFullscreen().catch(()=>{})">⛶</button></div><div id="sw" style="position:relative;overflow:hidden"><div id="stg" style="position:absolute;top:0;left:0;transform-origin:0 0;background:var(--slide);border:2px solid var(--line);border-radius:16px;overflow:auto"></div></div>
+`;$('#gj').value=si;drawSlide();pbInit()}
+function drawSlide(){const s=DECK[si],P=portrait(),W=P?640:1360,H=P?900:768,sw=$('#sw'),st=$('#stg');if(!st)return;st.style.width=W+'px';st.style.height=H+'px';st.style.padding=P?'18px 20px':'26px 44px';const f=(P?19:22)*ts*(document.body.classList.contains('pres')?1.25:1);
+ const L=s.pts?`<ul style="font-size:${s.code?f:f*1.3}px;line-height:1.42;margin:0 0 10px;padding-left:22px">${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:'';
+ st.innerHTML=`<div class="hd"><h1 style="font-size:${(P?27:34)*ts}px">${esc(s.t)}</h1>${s.sub?`<span class="bd">${esc(s.sub)}</span>`:''}${s.lv?`<span class="bd lv${s.lv}">${LVN[s.lv]}</span>`:''}<span class="sp"></span><span class="tag">${si+1}/${DECK.length}</span></div>`+
+ (s.join?`<div style="text-align:center"><div id="qc2" style="display:inline-block;padding:12px;background:#fff;border-radius:12px"></div><p style="font-size:${f*1.2}px">Scan, open <b>Live</b>, type your name, press Join.</p></div>`:s.code?`<div class="cols ${P?'p':''}"><div>${L}</div><div><textarea class="ed" id="sc" spellcheck="false" style="min-height:${P?220:300}px;font-size:${(P?12:14)*ts}px">${esc(s.code)}</textarea><div class="row"><button class="btn" onclick="simSlide()">▶ Simulate</button><button class="btn s" onclick="$('#sc').value=DECK[si].code;simSlide()">↺ Reset</button><button class="btn s" onclick="setFiles([{n:'design.v',c:$('#sc').value}]);show('lab')">🧪 Lab</button></div><pre id="so" class="mut" style="font-size:${13*ts}px"></pre><div id="sw2"></div></div></div>`:L);
+ if(s.join)try{new QRCode($('#qc2'),{text:inv(),width:P?200:290,height:P?200:290})}catch(e){$('#qc2').textContent=inv()}
+ const sc=Math.min(sw.clientWidth/W,(AH()-(document.body.classList.contains('pres')?64:document.fullscreenElement?80:230))/H,1.6);st.style.transform=`scale(${sc})`;sw.style.height=H*sc+'px';st.style.left=Math.max(0,(sw.clientWidth-W*sc)/2)+'px';if(s.code)simSlide()}
+function simSlide(){const c=$('#sc');if(!c)return;const r=simulate([{n:'slide.v',c:c.value}]);$('#so').innerHTML=r.out.map(t=>`<div class="${/FAIL/.test(t)?'err':/ALL PASS/.test(t)?'okc':''}">${esc(t)}</div>`).join('')+(r.err?`<div class="err">✖ ${esc(r.err)}</div>`:`<div class="okc">✔ finished at t=${r.time}</div>`);const w=$('#sw2');w.innerHTML='';if(!r.err){const d=document.createElement('div');w.appendChild(d);mountWave(d,{top:r.top,T:Math.max(r.time,1)})}}
+/* ---- live waveform ---- */
+const WP={Neon:['#22d3ee','#a3e635','#f472b6','#facc15','#fb923c','#60a5fa'],Ocean:['#38bdf8','#2dd4bf','#818cf8','#67e8f9','#a5b4fc','#5eead4'],Sunset:['#fb7185','#fbbf24','#f97316','#e879f9','#fda4af','#fcd34d'],Classic:['#4ade80'],White:['#f1f5f9']};let wp=ls.get('wp','Neon'),wc=ls.get('wc',{}),WV=null;
+function wave(top,T){WV={top,T};return 'wave'}
+function mountWave(el,W){el.hidden=false;el.innerHTML='';const sigs=Object.entries(W.top.s).filter(([n,g])=>g.tr&&g.tr.length>1&&!g.mem);if(!sigs.length){el.textContent='No signal changes to display.';return}
+ const T=Math.max(W.T,1),RH=44,LB=92,Wd=860,H=sigs.length*RH+26,cv=document.createElement('canvas'),bar=document.createElement('div');cv.width=Wd;cv.height=H;cv.style.cssText='width:100%;border-radius:10px;background:#0b0620;display:block';bar.className='row';let cur=T,raf=0,t0=0;
+ const col=(i,n)=>wc[n]||WP[wp][i%WP[wp].length],at=(g,t)=>{let v=0n;for(const[tt,vv]of g.tr)if(tt<=t)v=vv;return v},px=t=>LB+t/T*(Wd-LB-10),hx=(v,w)=>v.toString(16).toUpperCase();
+ function draw(){const x=cv.getContext('2d');x.clearRect(0,0,Wd,H);x.font='13px ui-monospace,monospace';const st=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000].find(s=>T/s<=10)||T;
+  x.lineWidth=1;for(let t=0;t<=T;t+=st){x.strokeStyle='#ffffff1c';x.beginPath();x.moveTo(px(t),0);x.lineTo(px(t),H-16);x.stroke();x.fillStyle='#8b8aa8';x.fillText(t,px(t)-6,H-3)}
+  sigs.forEach(([n,g],i)=>{const y0=i*RH+6,c=col(i,n),hi=y0+6,lo=y0+28,ch=g.tr.filter(p=>p[0]<=cur);x.strokeStyle=c;x.fillStyle=c;x.lineWidth=2.2;x.fillText(n.slice(0,10),6,y0+16);x.fillStyle='#b8b5d4';x.fillText((g.w==1?at(g,cur).toString():'h'+hx(at(g,cur))),6,y0+33);
+   if(g.w==1){x.beginPath();let v=Number(ch[0][1]);x.moveTo(px(0),v?hi:lo);for(let k=1;k<ch.length;k++){x.lineTo(px(ch[k][0]),v?hi:lo);v=Number(ch[k][1]);x.lineTo(px(ch[k][0]),v?hi:lo)}x.lineTo(px(cur),v?hi:lo);x.stroke()}
+   else{for(let k=0;k<ch.length;k++){const a=px(ch[k][0]),b=px(k+1<ch.length?ch[k+1][0]:cur),m=(hi+lo)/2;if(b-a<1)continue;x.beginPath();x.moveTo(a+3,hi);x.lineTo(b-3,hi);x.lineTo(b,m);x.lineTo(b-3,lo);x.lineTo(a+3,lo);x.lineTo(a,m);x.closePath();x.globalAlpha=.18;x.fill();x.globalAlpha=1;x.stroke();if(b-a>28){x.fillStyle=c;x.fillText(hx(ch[k][1]),a+7,m+4)}}}});
+  x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.moveTo(px(cur),0);x.lineTo(px(cur),H-16);x.stroke()}
+ const pb=document.createElement('button');pb.className='btn s';pb.textContent='▶ Replay';const rg=document.createElement('input');rg.type='range';rg.min=0;rg.max=T;rg.value=T;rg.style.flex='1';const sel=document.createElement('select');sel.innerHTML=Object.keys(WP).map(k=>`<option ${k==wp?'selected':''}>${k}</option>`).join('');const hint=document.createElement('span');hint.className='mut';hint.textContent='tap a name to recolour';
+ pb.onclick=()=>{cancelAnimationFrame(raf);t0=performance.now();cur=0;const tick=n=>{cur=Math.max(0,Math.min(T,(n-t0)/Math.max(2500,Math.min(8000,T*40))*T));rg.value=cur;draw();if(cur<T)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
+ rg.oninput=()=>{cancelAnimationFrame(raf);cur=+rg.value;draw()};sel.onchange=()=>{wp=sel.value;wc={};ls.set('wp',wp);ls.set('wc',wc);draw()};
+ cv.onclick=e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*Wd,Y=(e.clientY-r.top)/r.height*H;if(X<LB){const i=Math.floor(Y/RH);if(sigs[i]){const n=sigs[i][0],p=WP[wp],k=(p.indexOf(col(i,n))+1)%p.length;wc[n]=p[k];ls.set('wc',wc);draw()}}else{cancelAnimationFrame(raf);cur=Math.round(Math.max(0,Math.min(T,(X-LB)/(Wd-LB-10)*T)));rg.value=cur;draw()}};
+ bar.append(pb,rg,sel,hint);el.append(bar,cv);draw();pb.click()}
+function paint(r){const o=$('#out');if(!o)return;o.innerHTML=r.lines.map(l=>`<div class="${l.c||''}">${esc(l.t)}</div>`).join('')||'(no output)';const w=$('#wv');if(r.wave&&WV){mountWave(w,WV)}else w.hidden=true}
+/* ---- ClassCast live layer over MQTT ---- */
+const BRK=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+const rnd=()=>Math.random().toString(36).slice(2,9),clean=v=>v.toLowerCase().replace(/[^a-z0-9_-]/g,'');
+let mq,TP,myid=rnd(),bi=0,rid='',conn=0,PPL={},ALLP={},LV={a:null,share:null,spot:null,tend:0},ANS2=[],SUBS2=[],joinedOK=0,RC={},tickC=null;
+const pub=(t,o)=>{if(mq)mq.publish(t,JSON.stringify(o),{qos:1})},bc=(o,sk)=>pub(TP+'/down',sk?{...o,sk}:o),to=(id,o)=>pub(TP+'/to/'+id,o),sd=o=>pub(TP+'/up',{...o,f:myid});
+function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;z-index:90;max-width:90%;text-align:center';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',2800)}
+function note(m){toast(m)}
+room={emit:(t,d)=>{if(conn){if(isHost){if(t=='seg')bc({t:'segs',a:d.s});else if(t=='clr')bc({t:'pclr'});else if(t=='slide')bc({t:'slide',i:d.i})}else if(t=='seg')sd({t:'segs',a:d.s})}return Promise.resolve()}};
+function link(onOk,will){if(typeof mqtt=='undefined')return toast('Live needs the internet (MQTT library did not load).');const o={clientId:'hl'+rnd()+rnd(),reconnectPeriod:2500,connectTimeout:8000,keepalive:20,clean:true};if(will)o.will=will;const m=mq=mqtt.connect(BRK[bi],o);let ok=0;
+ const tm=setTimeout(()=>{if(ok)return;if(bi<BRK.length-1){bi++;m.end(true);link(onOk,will)}else toast('Cannot reach the relay server.')},9000);
+ m.on('connect',()=>{if(!ok){ok=1;clearTimeout(tm);onOk()}else toast('Reconnected')});m.on('error',()=>{});m.on('message',(t,b)=>{let d;try{d=JSON.parse(b.toString())}catch(e){return}isHost?onAdm(d):onStu(d)})}
+function startHost(){rid=clean($('#hid').value)||rnd().slice(0,6);isHost=true;TP='hdl1/'+rid;link(()=>mq.subscribe(TP+'/up',{qos:1},()=>{conn=1;startTick();rLive();toast('Room is live');qr()}),{topic:TP+'/down',payload:JSON.stringify({t:'end'}),qos:1})}
+function startJoin(){rid=clean($('#jid').value);name=$('#jn').value.trim();if(!rid||!name)return toast('Enter the room ID and your name');ls.set('name',name);isHost=false;TP='hdl1/'+rid;toast('Connecting…');let tries=0;
+ link(()=>mq.subscribe([TP+'/down',TP+'/to/'+myid],{qos:1},()=>{const go=()=>{if(joinedOK)return;if(tries++>2)return toast('Room not found. Ask the host to start it first.');sd({t:'join',n:name});setTimeout(go,2500)};go()}),{topic:TP+'/up',payload:JSON.stringify({t:'bye',f:myid}),qos:1})}
+const pack=()=>({a:LV.a,share:LV.share,spot:LV.spot,tl:LV.tend>Date.now()?LV.tend-Date.now():0});
+function sync(){bc({t:'s',s:pack()});rLive()}function bb(){const p=Object.values(PPL);BOARD=p;bc({t:'b',p});if(tab=='live'&&!secure)rBoard()}
+function onAdm(d){const id=d.f;if(!id)return;let p=PPL[id];
+ if(d.t=='join'){if(!p){p=PPL[id]={id,n:String(d.n).slice(0,24),name:String(d.n).slice(0,24),qid:'',res:{},score:0,t:0,viol:0,done:0,hand:0};ALLP[id]={n:p.n,at:Date.now()};toast(p.n+' joined')}to(id,{t:'s',s:pack(),you:1});bb();rLive();return}
+ if(!p)return;
+ if(d.t=='bye'){delete PPL[id];bb();rLive()}else if(d.t=='prog'){Object.assign(p,{qid:d.qid,res:d.res||{},score:d.score|0,t:d.lt|0,viol:d.viol|0,done:d.done?1:0});if(d.viol>(p._v||0)){toast('⚠ '+p.n+': violation');p._v=d.viol}bb()}
+ else if(d.t=='hand'){p.hand=!p.hand;if(p.hand)toast('✋ '+p.n);bb();rLive()}else if(d.t=='react'){const m=d.e+' '+p.n;RC[d.e]=(RC[d.e]||0)+1;toast(m);bc({t:'ev',m})}
+ else if(d.t=='sub'){SUBS2=SUBS2.filter(s=>s.id!=id);SUBS2.unshift({id,name:p.n,files:(d.files||[]).slice(0,6)});toast('📥 '+p.n+' sent a program');rLive()}
+ else if(d.t=='ans'){ANS2.unshift({n:p.n,v:String(d.v).slice(0,3000)});toast('Answer from '+p.n);rLive()}else if(d.t=='segs'&&Array.isArray(d.a)){d.a.forEach(s=>{PBS.push(s);pbDraw(s)});bc({t:'segs',a:d.a},id)}}
+function onStu(d){if(d.sk==myid&&d.t!='s')return;
+ if(d.t=='s'){LV={a:d.s.a,share:d.s.share,spot:d.s.spot,tend:d.s.tl?Date.now()+d.s.tl:0};LIVE=LV.a;if(d.you&&!joinedOK){joinedOK=1;conn=1;startTick();rLive()}else if(joinedOK&&tab=='live'&&!secure)rLive()}
+ else if(!joinedOK)return;else if(d.t=='b'){BOARD=d.p;if(tab=='live'&&!secure)rBoard()}else if(d.t=='ev')toast(d.m);else if(d.t=='segs')d.a.forEach(s=>{PBS.push(s);pbDraw(s)});else if(d.t=='pclr')pbClear(false);
+ else if(d.t=='slide'){if(tab=='slides'&&$('#fol')?$('#fol').checked:1){si=d.i;if($('#gj'))$('#gj').value=si;drawSlide()}}else if(d.t=='end'){toast('The class has ended');setTimeout(()=>location.href=location.pathname,1800)}}
+function startTick(){clearInterval(tickC);tickC=setInterval(()=>{const l=LV.tend-Date.now(),e=$('#ctm');if(e)e.textContent=l>0?'⏱ '+Math.floor(l/60000)+':'+String(Math.round(l/1000)%60).padStart(2,'0'):'';if(isHost&&LV.a&&LV.a.open&&LV.a.at+LV.a.min*60000+120000<Date.now()){LV.a.open=false;sync()}},500)}
+function timerSet(m){LV.tend=m?Date.now()+m*60000:0;sync()}
+function pickS(){const a=Object.values(PPL);if(!a.length)return toast('No students yet');const p=a[Math.floor(Math.random()*a.length)],m='🎯 '+p.n+', you are up!';toast(m);bc({t:'ev',m})}
+function csvA(){const rows=[['Name','Joined','Score','Violations','Status']];Object.keys(ALLP).forEach(id=>{const p=PPL[id];rows.push([ALLP[id].n,new Date(ALLP[id].at).toLocaleTimeString(),p?p.score:0,p?p.viol:0,p?'Present':'Left'])});dlf(rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),rid+'-attendance.csv')}
+function dlf(text,n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function addDev(inp){for(const f of inp.files){if(f.size>3e5){toast(f.name+' is too large (300 KB max)');continue}files.push({n:f.name.replace(/[^\w.-]/g,'_'),c:await f.text()})}save();toast(inp.files.length+' file(s) added to the Lab')}
+function rLive(){const el=$('#live');if(secure)return;
+ if(!conn){el.innerHTML=`<div class="card"><b>🏫 Live class</b><div class="mut">Like ClassCast: no sign-up, nothing saved. Host a room, students scan the QR code or type the room ID. Needs internet; host this HTML file on any web page so phones can open it.</div></div><div class="two"><div class="card"><b>Host a class</b><input id="hid" placeholder="Room ID e.g. vlsi24" maxlength="20"><button class="btn" onclick="startHost()">Start room</button></div><div class="card"><b>Join a class</b><input id="jid" placeholder="Room ID" maxlength="20" value="${esc(clean(location.hash.slice(1)))}"><input id="jn" placeholder="Your name" maxlength="24" value="${esc(name)}"><button class="btn" onclick="startJoin()">Join room</button></div></div>`;return}
+ const a=LV.a,open=a&&a.open,np=Object.keys(PPL).length,opts=[0,1,2,3,5,8,10,15].map(i=>`<option>${i}</option>`).join('');
+ el.innerHTML=`<div class="card"><div class="row"><b>Room ${esc(rid)}</b><span class="tag">${isHost?'Host · '+np+' students':'Joined as '+esc(name)}</span><span class="tag" id="ctm"></span><span class="sp"></span><button class="btn s" onclick="qr()">📱 QR</button><button class="btn r" onclick="location.href=location.pathname">Leave</button></div>`+
+ (isHost?`<div class="row"><span class="mut">Timer</span>${[1,3,5].map(m=>`<button class="btn s" onclick="timerSet(${m})">${m} min</button>`).join('')}<button class="btn s" onclick="timerSet(0)">Stop</button><button class="btn s" onclick="pickS()">🎲 Pick student</button><button class="btn s" onclick="csvA()">⬇ Attendance</button></div>`:`<div class="row"><button class="btn" onclick="sd({t:'hand'})">✋ Raise / lower hand</button>${['👍','👏','😕','💡'].map(e=>`<button class="btn s" onclick="sd({t:'react',e:'${e}'})">${e}</button>`).join('')}</div>`)+`</div>`+
+ (LV.spot?`<div class="card" style="border-left:5px solid var(--g2)"><b>⭐ ${esc(LV.spot.n)}</b><div style="white-space:pre-wrap">${esc(LV.spot.v)}</div>${isHost?'<button class="btn s" onclick="LV.spot=null;sync()">Hide</button>':''}</div>`:'')+
+ `<div class="card"><b>🏆 Live assessment</b>`+(isHost?`<div class="row"><label>MCQs <select id="nm1">${opts}</select></label><label>Programs <select id="np">${opts}</select></label><label>Level <select id="lv"><option value="0">Mixed</option>${[1,2,3].map(i=>`<option value="${i}">${LVN[i]}</option>`).join('')}</select></label><label>Minutes <select id="lm"><option>10</option><option>20</option><option>30</option><option>45</option><option>60</option></select></label></div><div class="mut">Or pick exact programs (overrides the count):</div><select id="pm" multiple size="5" style="width:100%">${PROBS.map(p=>`<option value="${p.id}">${esc(p.t)} · ${LVN[p.L]}</option>`).join('')}</select><div class="row"><button class="btn" onclick="post()">Post assessment</button><button class="btn r" onclick="endC()">End</button><button class="btn s" onclick="report()">📄 Report</button></div><div class="mut">${open?'Live: '+a.items.length+' questions · '+maxS(a.items)+' points':'Not live.'}</div>`:open?`<div class="mut">${a.items.length} questions · ${maxS(a.items)} points · ${a.min} min. Secure full screen: leaving it is recorded.</div><button class="btn" onclick="joinA()">Join & start</button>`:'<div class="mut">Waiting for the teacher to post an assessment.</div>')+`</div>`+
+ `<div class="card"><b>📁 Files & programs</b>${isHost?`<div class="row"><label class="btn s">Add device files<input type="file" multiple hidden onchange="addDev(this)"></label><button class="btn" onclick="shareFiles()">Share Lab files with class</button></div>`:`<div class="row"><button class="btn s" onclick="sendSub()">Send my program to teacher</button></div>`}${LV.share?`<div class="mut">Shared by ${esc(LV.share.by)}: ${LV.share.files.map(f=>esc(f.n)).join(', ')}</div><div class="row"><button class="btn s" onclick="setFiles(LV.share.files);show('lab')">Open in Lab</button><button class="btn s" onclick="LV.share.files.forEach(f=>dlf(f.c,f.n))">Download</button></div>`:'<div class="mut">Nothing shared yet.</div>'}${isHost?SUBS2.map((s,i)=>`<div class="row"><span>${esc(s.name)}</span><span class="sp"></span><button class="btn s" onclick="setFiles(SUBS2[${i}].files);show('lab')">Open</button><button class="btn s" onclick="LV.share={by:SUBS2[${i}].name,files:SUBS2[${i}].files};sync()">Show class</button></div>`).join(''):''}</div>`+
+ `<div class="card"><b>✍ Written answers</b>${isHost?(ANS2.map((x,i)=>`<div class="row"><span><b>${esc(x.n)}</b>: ${esc(x.v)}</span><span class="sp"></span><button class="btn s" onclick="LV.spot=ANS2[${i}];sync()">⭐</button></div>`).join('')||'<div class="mut">Answers appear here.</div>'):`<textarea id="wt" style="width:100%;min-height:70px"></textarea><button class="btn s" onclick="sd({t:'ans',v:$('#wt').value});$('#wt').value='';toast('Sent')">Send to teacher</button>`}</div>`+
+ `<div class="card"><b>👥 In the room (${np})</b><div class="mut">${Object.values(PPL).map(p=>(p.hand?'✋ ':'')+esc(p.n)).join(' · ')||(isHost?'Waiting for students…':'')}</div></div><div class="card" id="bd"></div>`;rBoard()}
+function shareFiles(){LV.share={by:'Teacher',files:files.slice(0,6).map(x=>({n:x.n,c:x.c.slice(0,30000)}))};sync();toast('Shared')}
+function sendSub(){sd({t:'sub',files:files.slice(0,6).map(x=>({n:x.n,c:x.c.slice(0,30000)}))});toast('Sent to the teacher')}
+function post(){const nm=+$('#nm1').value,np=+$('#np').value,lv=+$('#lv').value,sel=[...$('#pm').selectedOptions].map(o=>o.value),shuf=a=>[...a].sort(()=>Math.random()-.5),ps=sel.length?sel:shuf(PROBS.filter(p=>!lv||p.L==lv)).slice(0,np).map(p=>p.id),items=[...shuf(MCQ.map((_,i)=>i)).slice(0,nm).map(i=>({k:'m',i})),...ps.map(id=>({k:'p',id}))];if(!items.length)return toast('Choose at least one question');LV.a={id:'q'+Date.now(),items,at:Date.now(),min:+$('#lm').value,open:true};LIVE=LV.a;Object.values(PPL).forEach(p=>Object.assign(p,{qid:'',res:{},score:0,t:0,viol:0,done:0}));sync();bb()}
+function endC(){if(LV.a){LV.a.open=false;sync()}}
+function wr(done){if(!secure||isHost)return;const s=secure;sd({t:'prog',qid:s.q.id,res:s.res,score:scoreOf(s.res,s.items),lt:s.lt,viol:s.vn,done:done?1:0})}
+function joinA(){if(!LIVE||!LIVE.open)return;lang='v';$('#lang').value='v';secure={q:LIVE,name,items:LIVE.items,vn:0,res:{},idx:0,start:Date.now(),lt:0,done:0};document.body.classList.add('sec');goFS();wr();tab='lab';for(const[k]of TABS)$('#'+k).hidden=k!='lab';sItem();
+ clearInterval(tick);tick=setInterval(()=>{const l=secure.start+secure.q.min*60000-Date.now(),e=$('#stm');if(e)e.textContent=l>0?'⏱ '+Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0'):'⏱ time up';if(l<=0&&!secure.done)endAll()},500)}
+function exitS(){clearInterval(tick);secure=null;document.body.classList.remove('sec');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setFiles(VF);show('live')}
+async function csvR(){const R=window._rep;if(!R)return;const q=v=>'"'+String(v).replace(/"/g,'""')+'"',L=[['Rank','Name','Score','Max','Percent','Seconds','Violations',...R.it.map((x,i)=>'Q'+(i+1)+' '+R.nm(x))].map(q).join(',')];R.rows.forEach((r,i)=>L.push([i+1,r.name,r.score,R.mx,Math.round(r.score/R.mx*100),Math.round(r.t/1000),r.viol,...R.it.map((x,k)=>r.res&&r.res[k]?1:0)].map(q).join(',')));dlf(L.join('\n'),rid+'-assessment-report.csv')}
+function qr(){const o=$('#qm');o&&o.remove();const m=document.createElement('div');m.id='qm';m.style.cssText='position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center';m.onclick=()=>m.remove();m.innerHTML=`<div style="background:#fff;color:#000;padding:18px;border-radius:14px;text-align:center"><b>Scan to join</b>${rid?'<br>Room <b style="font-size:24px">'+esc(rid)+'</b>':''}<br><div id="qc" style="display:inline-block;padding:8px;margin:8px"></div><div style="font-size:12px;max-width:260px;word-break:break-all">${esc(inv())}</div><div>(tap to close)</div></div>`;document.body.appendChild(m);try{new QRCode($('#qc'),{text:inv(),width:240,height:240})}catch(e){}}
+function initLive(){}
+
+/* ================= v4: presenter mode, pop-up board, walkthroughs, more content ================= */
+TOPICS.push(
+{t:'Shift registers',lv:2,pts:['A shift register moves data one position every clock.','SIPO: serial in, parallel out; PISO is the reverse.','Shift left with concatenation: q <= {q[2:0], d}.','Used for serial links (UART, SPI), delay lines and LFSRs.','After N clocks the first bit sits at the far end.'],tip:['Eight serial bits arrive; q shows the last four.','Check the data bits against the waveform of d.'],code:`module sipo(input clk, rst, d, output reg [3:0] q);
+  always @(posedge clk)
+    if (rst) q <= 0;
+    else q <= {q[2:0], d};
+endmodule
+
+module tb;
+  reg clk = 0, rst = 1, d = 0; wire [3:0] q; integer i;
+  reg [7:0] data = 8'b10110010;
+  sipo u(clk, rst, d, q);
+  always #5 clk = ~clk;
+  initial begin
+    #12 rst = 0;
+    for (i = 0; i < 8; i = i + 1) begin d = data[7 - i]; #10; end
+    $display("last four bits q=%b", q);
+    #10 $finish;
+  end
+endmodule`},
+{t:'ALU design',lv:2,pts:['An ALU selects one of several operations with an opcode.','Use a case statement; give default so the result is always defined.','Flags: zero (y==0), carry, negative, overflow.','Compute the flag from the result inside the same always @(*).','The ALU plus registers is the heart of a CPU datapath.'],tip:['op sweeps 0..7 with a=9, b=5.','5 - 5 raises the zero flag.'],code:`module alu(input [3:0] a, b, input [2:0] op, output reg [3:0] y, output reg z);
+  always @(*) begin
+    case (op)
+      3'd0: y = a + b;
+      3'd1: y = a - b;
+      3'd2: y = a & b;
+      3'd3: y = a | b;
+      3'd4: y = a ^ b;
+      3'd5: y = ~a;
+      3'd6: y = a << 1;
+      default: y = a >> 1;
+    endcase
+    z = (y == 0);
+  end
+endmodule
+
+module tb;
+  reg [3:0] a, b; reg [2:0] op; wire [3:0] y; wire z; integer i;
+  alu u(a, b, op, y, z);
+  initial begin
+    a = 4'd9; b = 4'd5;
+    for (i = 0; i < 8; i = i + 1) begin op = i; #10; $display("op=%d y=%d z=%b", op, y, z); end
+    a = 4'd5; b = 4'd5; op = 1; #10 $display("5-5: z=%b", z);
+    $finish;
+  end
+endmodule`},
+{t:'Latch vs flip-flop',lv:2,pts:['A latch is level-sensitive: it follows d the whole time en=1.','A flip-flop is edge-triggered: it samples d only at the clock edge.','An if without else in a combinational block creates a latch (usually a bug).','Flip-flops are safer: all state changes at one moment.','Compare the two outputs in the waveform.'],tip:['ql follows d while en = 1, qf changes only on clock edges.','Remove the if to see how a latch disappears.'],code:`module latch(input en, d, output reg q);
+  always @(*) if (en) q = d;
+endmodule
+
+module dff(input clk, d, output reg q);
+  always @(posedge clk) q <= d;
+endmodule
+
+module tb;
+  reg en = 0, d = 0, clk = 0; wire ql, qf;
+  latch L(en, d, ql);
+  dff F(clk, d, qf);
+  always #10 clk = ~clk;
+  initial begin
+    #3 en = 1; #4 d = 1; #4 d = 0; #4 d = 1; #4 en = 0;
+    #4 d = 0; #4 d = 1; #6 en = 1; #5 d = 0; #10 $finish;
+  end
+endmodule`},
+{t:'Delays & event control',lv:2,pts:['#n waits n time units; @(posedge clk) waits for an edge.','repeat (n) @(posedge clk) waits n clock edges: the cleanest testbench delay.','$time returns the current simulation time.','Delays are for simulation only; hardware ignores them.','Prefer clock-edge waits over fixed #delays for synchronous designs.'],tip:['go rises at t=23; the next edge is at t=25.','After 3 more edges the count has grown by 3.'],code:`module tb;
+  reg clk = 0, go = 0; integer cnt = 0;
+  always #5 clk = ~clk;
+  always @(posedge clk) cnt = cnt + 1;
+  initial begin
+    #23 go = 1;
+    @(posedge clk);
+    $display("go seen: t=%0t cnt=%0d", $time, cnt);
+    repeat (3) @(posedge clk);
+    $display("3 more edges: t=%0t cnt=%0d", $time, cnt);
+    #1 go = 0; #20 $finish;
+  end
+endmodule`},
+{t:'Mealy vs Moore machines',lv:3,pts:['Moore: output = f(state). It changes only after a clock edge.','Mealy: output = f(state, input). It reacts immediately, one cycle earlier.','Mealy needs fewer states; Moore outputs are glitch-free and registered.','Both detect the rising edge of x below.','Pick Moore when outputs drive other logic; Mealy when speed of response matters.'],tip:['ym pulses in the same cycle x rises; yo pulses one clock later.','Both pulses are one cycle wide.'],code:`module mealy(input clk, rst, x, output y);
+  reg s;
+  always @(posedge clk) if (rst) s <= 0; else s <= x;
+  assign y = x & ~s;
+endmodule
+
+module moore(input clk, rst, x, output y);
+  reg s, p;
+  always @(posedge clk)
+    if (rst) begin s <= 0; p <= 0; end
+    else begin p <= x & ~s; s <= x; end
+  assign y = p;
+endmodule
+
+module tb;
+  reg clk = 0, rst = 1, x = 0; wire ym, yo;
+  mealy a(clk, rst, x, ym);
+  moore b(clk, rst, x, yo);
+  always #5 clk = ~clk;
+  initial begin
+    #12 rst = 0;
+    #8 x = 1; #20 x = 0; #20 x = 1; #10 x = 0;
+    #30 $finish;
+  end
+endmodule`});
+const WALK={0:[['assign y = ~a;','Continuous assignment: y always equals NOT a.'],['reg a; wire y;','Testbench drives a (reg) and observes y (wire).'],['inv dut(a, y);','Instantiate the design under test (DUT).'],['#10 a = 1;','Wait 10 time units, then change the input.']],
+1:[['module and2(input a, b, output y);','Name and ports; a and b are inputs, y output.'],['and2 u1(.a(a), .b(b), .y(y));','Named port connection: .port(signal).'],['for (i = 0; i < 4; ...)','Loop through all input combinations.'],['a = i[1]; b = i[0];','Bit-select the loop counter to form a, b.']],
+2:[['x = 8\'hA5;','8-bit hex literal: 1010_0101.'],['{x[3:0], x[7:4]}','Concatenation swaps the two nibbles.'],['x >> 2','Logical shift right by two bits.'],['{2{n}}','Replication repeats n twice.']],
+3:[['a&b  a|b  a^b  ~a','Bitwise operators work per bit.'],['&a  |a  ^a','Reduction: AND/OR/XOR of all bits of a.'],['a>b  a==b','Relational results are 1-bit.'],['a + 3 in a loop','Arithmetic wraps at the vector width.']],
+4:[['assign s = a ^ b ^ ci;','Sum bit is the XOR of three inputs.'],['assign co = (a & b) | (ci & (a ^ b));','Carry out when two or more inputs are 1.'],['{a, b, c} = i;','Concatenation on the left splits the loop counter.'],['#10;','Give the logic time to settle before printing.']],
+5:[['always @(*)','Re-evaluate whenever any input changes.'],['case (s)','Select one branch by s.'],['default: y = d[3];','Covers the remaining case; avoids a latch.'],['output reg y','Anything assigned in always must be reg.']],
+6:[['n = 0;','Start the accumulator before the loop.'],['for (i = 0; i < 8; ...)','Constant bounds: hardware unrolls the loop.'],['n = n + a[i];','Adds each bit: counts the ones.'],['module popc(...)','A purely combinational design.']],
+7:[['always @(posedge clk)','Runs only at the rising clock edge.'],['if (rst) q <= 0;','Synchronous reset has priority.'],['else if (en) q <= q + 1;','Count only when enabled.'],['always #5 clk = ~clk;','Clock generator: period 10.']],
+8:[['a <= b; b <= a;','Both right sides read OLD values: a true swap.'],['c = d; d = c;','Second line sees the NEW c: both equal d.'],['#52 $display(...)','Print after five clock edges.']],
+9:[['module add4(...)','Top block built from four full adders.'],['wire c1, c2, c3;','Internal carry wires between stages.'],['fa f0(a[0], b[0], ci, s[0], c1);','Positional connection per bit slice.'],['fa f3(..., co);','Last carry becomes the carry out.']],
+10:[['reg [1:0] s;','Two bits encode four states.'],['case (s) 0: ... default:','Next-state logic: one branch per state.'],['assign y = (s == 3);','Moore output decoded from the state.'],['x = pat[11 - i];','Feed the pattern MSB first.']],
+11:[['#(parameter W = 8, D = 4)','Reusable width and address size.'],['reg [W-1:0] mem [0:15];','16 words of W bits.'],['if (we) mem[a] <= din;','Synchronous write.'],['assign dout = mem[a];','Asynchronous read.']],
+12:[['$monitor(...)','Prints automatically whenever a listed value changes.'],['errors = errors + 1;','Count mismatches instead of stopping.'],['s !== a + b','!== is an exact comparison.'],['if (errors == 0) $display("ALL PASS")','Final verdict the graders look for.']],
+13:[['q <= {q[2:0], d};','Drop the MSB, shift the rest up, insert d.'],['data[7 - i]','Send the byte MSB first.'],['$display("...", q)','After 8 clocks q holds the last 4 bits.']],
+14:[['case (op)','The opcode picks the operation.'],['z = (y == 0);','Flag computed from the final result.'],['for (i...) op = i; #10;','Sweep every opcode.']],
+15:[['if (en) q = d;','No else: q must hold, so a latch is built.'],['always @(posedge clk) q <= d;','Edge-triggered: a flip-flop.'],['#4 d = 1; #4 d = 0;','Glitches on d: the latch follows, the flop ignores them.']],
+16:[['@(posedge clk);','Pause until the next rising edge.'],['repeat (3) @(posedge clk);','Wait three edges.'],['$time','Current simulation time.']],
+17:[['assign y = x & ~s;','Mealy: depends on the live input.'],['p <= x & ~s;','Moore: result is stored first.'],['assign y = p;','Output comes from the register only.']]};
+function buildDeck(){DECK=[{t:'Verilog HDL Masterclass',lv:0,pts:[TOPICS.length+' topics, each with Concept → Code walkthrough → Program + testbench you can edit and simulate.','Every example prints results and draws a live waveform.','Practice: '+PROBS.length+' programs · '+MCQ.length+' MCQs · 3 projects.','Presenter mode, pop-up whiteboard and live class with QR join.']}];
+ TOPICS.forEach((p,i)=>{const t=`${i+1}. ${p.t}`;DECK.push({t,sub:'Concept',lv:p.lv,pts:p.pts});if(WALK[i])DECK.push({t,sub:'Code walkthrough',lv:p.lv,pts:WALK[i].map(w=>w[0]+'   →   '+w[1])});DECK.push({t,sub:'Program + testbench · live simulation',lv:p.lv,pts:p.tip,code:p.code})});
+ DECK.push({t:'Debug checklist',lv:0,pts:['Read the first error line: file:line and the message.','Missing semicolon or endmodule? Check the line above the error.','Undeclared name: typo, or missing wire/reg declaration.','Output stuck at 0? Check reset and clock connections.','Simulation never ends? Add $finish or a delay in loops.','Mismatch in testbench? Print inputs, expected and actual with $display.']},{t:'Join the class',join:1},{t:'Summary & next steps',lv:0,pts:['Dataflow → Behavioral → RTL → Structural → Testbench → FSM.','Always: reset, defaults, <= in clocked blocks, self-checking testbench.','Practice the '+PROBS.length+'-problem bank, then the 3 projects.','Live assessment: MCQ + programs, leaderboard and report.']})}
+MCQ.push(['Which operator reduces a vector to the parity of its bits?',['&a','|a','^a','~a'],2,'^a XORs all bits: 1 when an odd number of ones.'],['A flip-flop differs from a latch because it:',['Is level sensitive','Samples only on a clock edge','Has no output','Needs no clock'],1,'Edge-triggered storage.'],['What does repeat (3) @(posedge clk); do?',['Repeats 3 times forever','Waits for three rising edges','Generates 3 clocks','Skips 3 clocks'],1,'It pauses the testbench for three edges.'],['Mealy output depends on:',['State only','State and inputs','Clock only','Reset only'],1,'Moore depends on state only.'],['The ALU zero flag is z = (y == 0). It is:',['Sequential','Combinational','A latch','A memory'],1,'Pure function of y.'],['A SIPO shift register in Verilog is written:',['q <= {q[2:0], d};','q = d;','assign q = d;','q <= q + d;'],0,'Shift left and insert the new bit.'],['Which is a correct non-ANSI port style?',['module m(a, y); input a; output y;','module m(input a, output y)  (ANSI)','Both are valid','Neither'],2,'Both ANSI and non-ANSI headers are legal.'],['Why print with $display in a testbench?',['To change the DUT','To observe values at a chosen time','To start the clock','To synthesize'],1,'It reports signal values during simulation.']);
+const C2=[['bcdinc','BCD digit incrementer',2,'y = a+1, wraps 9 to 0 (0 for invalid a>9).',[['a',4]],[['y',4]],a=>[a>=9?0:a+1]],
+['add3','3-operand adder',2,'s = a + b + c (6-bit result).',[['a',4],['b',4],['c',4]],[['s',6]],(a,b,c)=>[a+b+c]],
+['enc8','8:3 priority encoder',2,'y = index of the highest set bit of d, v=1 when d != 0.',[['d',8]],[['y',3],['v',1]],d=>[d?31-Math.clz32(d):0,+(d>0)]],
+['bin2bcd','Binary to BCD (0..99)',3,'a is 7 bits; y[7:4]=tens, y[3:0]=ones; y=0 when a>99.',[['a',7]],[['y',8]],a=>[a>99?0:(Math.floor(a/10)<<4)|a%10]],
+['mul4','4×4 multiplier',3,'p = a * b (8 bits).',[['a',4],['b',4]],[['p',8]],(a,b)=>[a*b]],
+['clamp4','Clamp to [3,12]',2,'y = a limited to the range 3..12.',[['a',4]],[['y',4]],a=>[Math.min(12,Math.max(3,a))]],
+['sort2','Sort two numbers',2,'lo = smaller, hi = larger.',[['a',4],['b',4]],[['lo',4],['hi',4]],(a,b)=>[Math.min(a,b),Math.max(a,b)]],
+['neg4','Two\'s complement negate',2,'y = -a (4-bit).',[['a',4]],[['y',4]],a=>[-a]],
+['sext48','Sign extension 4→8',2,'y = {{4{a[3]}}, a}.',[['a',4]],[['y',8]],a=>[a>7?a+240:a]],
+['abs4','Signed absolute value',3,'a is signed 4-bit; y = |a| (-8 stays 8).',[['a',4]],[['y',4]],a=>[a>7?16-a:a]],
+['med3','Median of three',3,'y = the middle value of a, b, c.',[['a',4],['b',4],['c',4]],[['y',4]],(a,b,c)=>[[a,b,c].sort((x,y)=>x-y)[1]]],
+['par8','8-bit parity',1,'p = XOR of all 8 bits.',[['a',8]],[['p',1]],a=>[pc_(a)&1]],
+['eq8','8-bit equality',1,'y = 1 when a == b.',[['a',8],['b',8]],[['y',1]],(a,b)=>[+(a==b)]],
+['nib4','Select a nibble',2,'y = d[4*s+3 : 4*s] for a 16-bit d.',[['d',16],['s',2]],[['y',4]],(d,s)=>[(d>>(4*s))&15]]];
+const Q2=[['sipo4','Serial-in parallel-out',2,'q <= {q[2:0], d}.',[['d',1]],[['q',4]],0,(s,[d])=>((s<<1)&15)|d,s=>[s]],
+['gcnt4','Gray-code counter',3,'Keep a binary counter; output q is its Gray code.',[],[['q',4]],0,s=>(s+1)&15,s=>[s^(s>>1)]],
+['mod6','Mod-6 counter',2,'Counts 0..5 then wraps.',[],[['q',3]],0,s=>s==5?0:s+1,s=>[s]],
+['down4','Down counter',1,'Reset to 15, count down, wraps at 0.',[],[['q',4]],15,s=>(s+15)&15,s=>[s]],
+['sat4','Saturating counter',2,'Counts up and stops at 15.',[],[['q',4]],0,s=>s<15?s+1:15,s=>[s]],
+['ones4','Ones counter',2,'q counts the clocks where x=1 (stops at 15).',[['x',1]],[['q',4]],0,(s,[x])=>Math.min(s+x,15),s=>[s]],
+['dly2','2-cycle delay line',2,'y is d delayed by two clocks.',[['d',1]],[['y',1]],0,(s,[d])=>((s<<1)&3)|d,s=>[(s>>1)&1]],
+['rpar','Running parity',2,'p toggles each clock x=1.',[['x',1]],[['p',1]],0,(s,[x])=>s^x,s=>[s]]];
+PROBS.push(...C2.map(mkComb),...Q2.map(mkSeq));
+/* ---- pop-up board ---- */
+let pbW=4;
+function pbDraw(s){const c=$('#pb');if(!c)return;const x=c.getContext('2d');x.strokeStyle=s.c;x.lineWidth=s.w||4;x.lineCap='round';x.beginPath();x.moveTo(s.a*800,s.b*440);x.lineTo(s.x*800,s.y*440);x.stroke()}
+function pbInit(){const c=$('#pb');if(!c)return;PBS.forEach(pbDraw);const p=e=>{const r=c.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]};
+ const em=(a,b)=>{const s={c:pbCol,w:pbW,a:a[0],b:a[1],x:b[0],y:b[1]};PBS.push(s);pbDraw(s);pbSB.push(s);if(!pbT)pbT=setTimeout(()=>{pbT=0;room&&room.emit('seg',{s:pbSB.splice(0)}).catch(()=>{})},60)};
+ c.onpointerdown=e=>{pbDown=1;c.setPointerCapture(e.pointerId);pbLast=p(e);em(pbLast,pbLast);e.preventDefault()};c.onpointermove=e=>{if(!pbDown)return;const q=p(e);em(pbLast,q);pbLast=q};c.onpointerup=c.onpointercancel=()=>pbDown=0}
+function openBoard(){let p=$('#bpop');if(!p){p=document.createElement('div');p.id='bpop';p.className='pop';p.innerHTML=`<div class="ph" id="bph"><b>✍ Board</b><span class="sp"></span><button onclick="bSnap()" title="Share snapshot">📤</button><button onclick="bSave()" title="Save PNG">💾</button><button onclick="pbClear(true)" title="Clear">🗑</button><button onclick="closeBoard()">✕</button></div><div class="bt">${['#6d28d9','#e11d48','#16a34a','#0ea5e9','#111827'].map(c=>`<i style="background:${c}" onclick="pbCol='${c}';pbW=4"></i>`).join('')}<i style="background:#fff;border:2px solid #999" onclick="pbCol='#ffffff';pbW=20" title="Eraser"></i><span onclick="pbW=3">S</span><span onclick="pbW=7">M</span><span onclick="pbW=12">L</span></div><canvas id="pb" width="800" height="440"></canvas>`;document.body.appendChild(p);const h=$('#bph');h.onpointerdown=e=>{if(e.target.tagName=='BUTTON')return;const r=p.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;p.style.right='auto';p.style.bottom='auto';h.setPointerCapture(e.pointerId);h.onpointermove=m=>{p.style.left=Math.max(0,Math.min(innerWidth-80,m.clientX-dx))+'px';p.style.top=Math.max(0,Math.min(innerHeight-60,m.clientY-dy))+'px'};h.onpointerup=()=>h.onpointermove=null};pbInit()}p.hidden=false}
+function closeBoard(){const p=$('#bpop');if(p)p.hidden=true}
+function toggleBoard(){const p=$('#bpop');!p||p.hidden?openBoard():closeBoard()}
+function bSave(){const a=document.createElement('a');a.href=$('#pb').toDataURL('image/png');a.download='board.png';a.click()}
+function bSnap(){if(!conn||!isHost)return toast('Start a live class to share the board');bc({t:'img',d:$('#pb').toDataURL('image/jpeg',.6)});toast('Board shared with the class')}
+const _oS=onStu,_oA=onAdm;
+onStu=function(d){if(joinedOK&&d.t=='segs')openBoard();if(joinedOK&&d.t=='img'){openBoard();const i=new Image();i.onload=()=>{const x=$('#pb').getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,800,440);x.drawImage(i,0,0,800,440)};i.src=d.d;return}_oS(d)};
+onAdm=function(d){if(d.t=='segs')openBoard();_oA(d)};
+/* ---- presenter mode ---- */
+let lz=0;
+function present(){document.body.classList.add('pres');show('slides');try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}if(!$('#pbar')){const b=document.createElement('div');b.id='pbar';b.innerHTML=`<button onclick="sl(-1)">◀</button><span id="pn"></span><button onclick="sl(1)">▶</button><button onclick="toggleBoard()">✍</button><button onclick="laser()">🔦</button><button onclick="qr()">📱</button><button onclick="unpresent()">✕</button>`;document.body.appendChild(b)}setTimeout(drawSlide,200)}
+function unpresent(){document.body.classList.remove('pres');const b=$('#pbar');b&&b.remove();lz=0;const l=$('#las');l&&(l.hidden=true);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setTimeout(drawSlide,150)}
+function laser(){lz=!lz;let l=$('#las');if(!l){l=document.createElement('div');l.id='las';document.body.appendChild(l)}l.hidden=!lz}
+document.addEventListener('pointermove',e=>{if(lz){const l=$('#las');l.style.left=e.clientX+'px';l.style.top=e.clientY+'px'}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('pres'))unpresent()});
+addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)||secure)return;if(e.key=='b')toggleBoard();if(e.key=='l')laser();if(e.key=='p')present();if(e.key=='Escape'&&document.body.classList.contains('pres'))unpresent()});
+const _ds=drawSlide;drawSlide=function(){_ds();const e=$('#pn');if(e)e.textContent=(si+1)+' / '+DECK.length};
+
+/* ================= v5: landscape presenter, bigger fonts, worked examples, more programs ================= */
+TOPICS.push(
+{t:'Modulo-N counter with parameter',lv:2,pts:['A parameter lets one module serve many sizes: modn #(.N(10)).','The counter wraps to 0 after N-1 instead of 15.','tc (terminal count) tells other logic "last value reached".','Modulo-10 counters are the digits of a clock or timer.','Change N at the instance, never edit the module.'],tip:['Run with N=10: q counts 0 to 9, tc pulses at 9.','Change .N(10) to .N(6) and replay.'],code:`module modn #(parameter N = 6)(input clk, rst, output reg [3:0] q, output tc);
+  always @(posedge clk)
+    if (rst) q <= 0;
+    else q <= (q == N - 1) ? 0 : q + 1;
+  assign tc = (q == N - 1);
+endmodule
+
+module tb;
+  reg clk = 0, rst = 1; wire [3:0] q; wire tc;
+  modn #(.N(10)) u(clk, rst, q, tc);
+  always #5 clk = ~clk;
+  initial begin
+    #12 rst = 0;
+    #230 $finish;
+  end
+endmodule`},
+{t:'Seven-segment decoder',lv:2,pts:['A display decoder maps a 4-bit digit to 7 segment lines a..g.','Use a case statement: one line per digit, default blanks the display.','Segments are active-high here; many boards are active-low (invert the output).','This is a pure combinational lookup table (a small ROM).','Always test every input value.'],tip:['The loop shows each digit and its segment pattern.','Digit 8 lights all seven segments.'],code:`module seg7(input [3:0] d, output reg [6:0] s);
+  always @(*)
+    case (d)
+      0: s = 7'b1111110;  1: s = 7'b0110000;
+      2: s = 7'b1101101;  3: s = 7'b1111001;
+      4: s = 7'b0110011;  5: s = 7'b1011011;
+      6: s = 7'b1011111;  7: s = 7'b1110000;
+      8: s = 7'b1111111;  9: s = 7'b1111011;
+      default: s = 7'b0000000;
+    endcase
+endmodule
+
+module tb;
+  reg [3:0] d; wire [6:0] s; integer i;
+  seg7 u(d, s);
+  initial begin
+    for (i = 0; i < 11; i = i + 1) begin
+      d = i; #10; $display("digit %d -> abcdefg=%b", d, s);
+    end
+    $finish;
+  end
+endmodule`},
+{t:'Parity generator & error detection',lv:2,pts:['Even parity adds one bit so the total number of 1s is even.','The receiver recomputes parity: a mismatch means a bit flipped.','Parity detects any single-bit error but cannot correct it.','Generator and checker are the same XOR reduction.','Used in memories, buses and serial links.'],tip:['Data 1011001 has four 1s, so parity bit = 0.','A flipped bit makes err = 1.'],code:`module pgen(input [6:0] d, output p);
+  assign p = ^d;
+endmodule
+
+module pchk(input [7:0] w, output err);
+  assign err = ^w;
+endmodule
+
+module tb;
+  reg [6:0] d; wire p, err; reg [7:0] w;
+  pgen g(d, p);
+  pchk c(w, err);
+  initial begin
+    d = 7'b1011001; #5; w = {p, d}; #5;
+    $display("data=%b parity=%b word=%b err=%b", d, p, w, err);
+    w[3] = ~w[3]; #5;
+    $display("after flipping bit 3: word=%b err=%b", w, err);
+    d = 7'b0000111; #5; w = {p, d}; #5;
+    $display("data=%b parity=%b err=%b", d, p, err);
+    $finish;
+  end
+endmodule`},
+{t:'Traffic-light FSM with timer',lv:3,pts:['A real FSM combines a state register with a timer counter.','State changes only when the timer reaches its limit.','One-hot outputs drive the lights directly (Moore outputs).','Reset must force a safe state (red).','Draw the diagram: GREEN → YELLOW → RED → GREEN.'],tip:['Each light stays on for four clocks.','Green, yellow, red never overlap.'],code:`module tl(input clk, rst, output g, y, r);
+  reg [1:0] s; reg [2:0] t;
+  always @(posedge clk)
+    if (rst) begin s <= 2; t <= 0; end
+    else if (t == 3) begin t <= 0; s <= (s == 2) ? 0 : s + 1; end
+    else t <= t + 1;
+  assign g = (s == 0);
+  assign y = (s == 1);
+  assign r = (s == 2);
+endmodule
+
+module tb;
+  reg clk = 0, rst = 1; wire g, y, r;
+  tl u(clk, rst, g, y, r);
+  always #5 clk = ~clk;
+  initial begin
+    #22 rst = 0;
+    #260 $finish;
+  end
+endmodule`},
+{t:'PWM generator',lv:2,pts:['Pulse-width modulation: a free-running counter compared with a duty value.','out = (count < duty): higher duty means the signal is high longer.','Dimming LEDs, motor speed and DAC-like outputs all use PWM.','A 4-bit counter gives 16 brightness levels.','Change duty while running: the output adapts at the next period.'],tip:['duty=4: high 4 of 16 clocks. duty=12: high 12 of 16.','Watch the output pulse widen.'],code:`module pwm(input clk, rst, input [3:0] duty, output out);
+  reg [3:0] c;
+  always @(posedge clk)
+    if (rst) c <= 0;
+    else c <= c + 1;
+  assign out = (c < duty);
+endmodule
+
+module tb;
+  reg clk = 0, rst = 1; reg [3:0] duty = 4; wire out;
+  pwm u(clk, rst, duty, out);
+  always #5 clk = ~clk;
+  initial begin
+    #12 rst = 0;
+    #320 duty = 12;
+    #320 $finish;
+  end
+endmodule`},
+{t:'Synchronizer & clock-domain safety',lv:3,pts:['An asynchronous input can change at any time and make a flip-flop metastable.','A two-flop synchronizer gives the first flop time to settle.','Use it for buttons, external signals and signals from another clock.','Cost: two clocks of latency.','Never use the output of the first flop in logic.'],tip:['d changes between clock edges; q follows two clocks later.','The middle signal m is the risky stage.'],code:`module sync2(input clk, d, output reg q);
+  reg m;
+  always @(posedge clk) begin
+    m <= d;
+    q <= m;
+  end
+endmodule
+
+module tb;
+  reg clk = 0, d = 0; wire q;
+  sync2 u(clk, d, q);
+  always #5 clk = ~clk;
+  initial begin
+    #13 d = 1; #37 d = 0; #22 d = 1; #40 d = 0; #30 $finish;
+  end
+endmodule`});
+Object.assign(WALK,{18:[['parameter N = 6','Default size; overridden by #(.N(10)).'],['(q == N - 1) ? 0 : q + 1','Wrap at the last value, else increment.'],['assign tc = (q == N - 1);','Terminal-count flag for cascading counters.']],
+19:[['case (d)','One line per digit: a lookup table.'],['7\'b1111110','Segments a..g, 1 = lit.'],['default: s = 0;','Blank for invalid digits.']],
+20:[['assign p = ^d;','Reduction XOR = even-parity bit.'],['w = {p, d};','Append parity to the data.'],['w[3] = ~w[3];','Inject a one-bit error.'],['assign err = ^w;','Odd number of ones means an error.']],
+21:[['reg [1:0] s; reg [2:0] t;','State plus a timer.'],['if (t == 3) ... s <= ...','Advance the state when the timer expires.'],['assign g = (s == 0);','Moore outputs from state only.']],
+22:[['c <= c + 1;','Free-running counter.'],['assign out = (c < duty);','Compare: duty sets the high time.'],['duty = 12;','New brightness after the next period.']],
+23:[['m <= d; q <= m;','Two flops in series.'],['d changes at odd times','Inputs not aligned to the clock.'],['q lags d by two edges','The latency price.']]});
+const WORKED=['Truth table: a=0 → y=1, a=1 → y=0. At t=0 a=0 so y=1; at t=10 a=1 so y=0. y is the mirror of a. Real chips build this with two transistors.',
+'Try a=1, b=1: y = 1 & 1 = 1. Any other pair gives 0. The loop proves all four rows, which is what a testbench should do.',
+'8\'hA5 = 1010_0101. Swap nibbles → 0101_1010 = 8\'h5A. x >> 2 = 0010_1001. {2{4\'b1010}} = 1010_1010.',
+'a=1011 (11), b=0110 (6): a&b=0010, a|b=1111, a^b=1101, a+b=17 → 4-bit result 0001 (wraps), &a=0, |a=1, ^a=1 (three ones).',
+'Inputs a=1, b=1, ci=1: sum = 1^1^1 = 1, carry = (1&1)|(1&(1^1)) = 1. So 1+1+1 = 11 binary: co=1, s=1.',
+'d=1010, s=2 selects d[2]=0, so y=0. With d=0101 and s=2, y=1. The mux just picks bit number s.',
+'a=10110111 has six ones: the loop adds a[0]..a[7] one by one, n counts 1,2,3,... and ends at 6.',
+'Clock edge at t=5: rst=1 → q=0. After rst falls at 12, edges at 15, 25, 35 give q = 1, 2, 3. When en=0 q holds its value.',
+'Start a=1, b=2. After one edge: a=2, b=1 (swap). Blocking version: c=d → c=2, then d=c → d=2: both 2, the old c is lost.',
+'3 + 4: bit0 1+0=1 c0=0; bit1 1+0... the carry ripples through f0→f3. 15+15+1 = 31 = 1_1111 → s=1111, co=1.',
+'Stream 1 1 0 1 0 1 ...: states go 0→1→1→2→3 (y=1 after the second 1) because the pattern 1-0-1 just ended; the final 1 can start a new match.',
+'Write 4 words: mem[0]=7, mem[1]=27, mem[2]=47, mem[3]=67. Reading address 2 gives 47 immediately, since read is asynchronous.',
+'Cycle 1: a=0,b=0 → s=0. Next edge: a=3,b=5 → s=8. Next: a=6,b=10 → s=16. The checker compares s to a+b every edge; any bug raises errors.',
+'Data bits 1,0,1,1,0,0,1,0 enter one per clock. After 4 clocks q=1011; after 8 clocks q holds the last four bits 0010.',
+'op=0: 9+5=14; op=1: 9-5=4; op=2: 9&5=1; op=3: 9|5=13; op=4: 9^5=12; op=5: ~9=6; op=6: 9<<1=2 (wraps); op=7: 9>>1=4. z=1 only when y=0.',
+'While en=1 the latch copies d, including glitches. When en=0 it freezes. The flip-flop ignores glitches between edges: it keeps only the value sampled at the edge.',
+'go rises at t=23; the next edge is t=25, so cnt=3 there. Three more edges at 35, 45, 55: the second print happens at t=55, cnt=6.',
+'x rises at 20: Mealy output pulses immediately in that same cycle; the Moore output (registered) pulses one clock later. Both last one clock.',
+'N=10: q = 0,1,...,9, then 0. tc=1 only while q=9. With N=6 the counter wraps after 5.',
+'digit 7 → abcdefg = 1110000: segments a, b, c lit. digit 1 → 0110000: only b, c.',
+'Data 1011001 has four ones → parity 0 → word 01011001. Flip bit 3 → three ones... odd count → err=1. The checker XORs all eight bits.',
+'Reset gives RED. After reset: RED 4 clocks → GREEN 4 → YELLOW 4 → RED. Exactly one light is on at a time.',
+'duty=4: out high when c=0..3, low for c=4..15 → 25% on. duty=12: high c=0..11 → 75% on.',
+'d rises at t=13 (between edges). m samples it at t=15, q at t=25. So q changes 12 time units after d, two clocks of latency.'];
+function buildDeck(){DECK=[{t:'Verilog HDL Masterclass',lv:0,pts:[TOPICS.length+' topics, each: Concept → Code walkthrough → Worked example → Program + testbench.','Every program prints results and draws a live waveform you can recolour.','Practice: '+PROBS.length+' programs · '+MCQ.length+' MCQs · '+PROJ.length+' projects.','Presenter mode (landscape), pop-up board and live class with QR join.']}];
+ TOPICS.forEach((p,i)=>{const t=`${i+1}. ${p.t}`;DECK.push({t,sub:'Concept',lv:p.lv,pts:p.pts});if(WALK[i])DECK.push({t,sub:'Code walkthrough',lv:p.lv,pts:WALK[i].map(w=>w[0]+'   →   '+w[1])});if(WORKED[i])DECK.push({t,sub:'Worked example',lv:p.lv,pts:WORKED[i].split(/(?<=\.) /)});DECK.push({t,sub:'Program + testbench · live simulation',lv:p.lv,pts:p.tip,code:p.code})});
+ DECK.push({t:'Debug checklist',lv:0,pts:['Read the first error line: file:line and the message.','Missing semicolon or endmodule? Check the line above the error.','Undeclared name: typo, or missing wire/reg declaration.','Output stuck at 0? Check reset and clock connections.','Simulation never ends? Add $finish or a delay in loops.','Mismatch in testbench? Print inputs, expected and actual with $display.']},{t:'Join the class',join:1},{t:'Summary & next steps',lv:0,pts:['Dataflow → Behavioral → RTL → Structural → Testbench → FSM.','Always: reset, defaults, <= in clocked blocks, self-checking testbench.','Practice the '+PROBS.length+'-problem bank, then the '+PROJ.length+' projects.','Live assessment: MCQ + programs, leaderboard and report.']})}
+PROJ.push({t:'Project D · PWM LED dimmer',L:2,d:'Free-running counter + comparator; add a 4-step brightness button counter.',ck:['Counter + comparator','Duty register','Testbench with 3 duty levels','Measure duty from the waveform'],f:[{n:'pwm.v',c:`module pwm(input clk, rst, input [3:0] duty, output out);
+  reg [3:0] c;
+  always @(posedge clk) if (rst) c <= 0; else c <= c + 1;
+  assign out = (c < duty);
+endmodule`},{n:'tb.v',c:`module tb;
+  reg clk = 0, rst = 1; reg [3:0] duty = 2; wire out;
+  pwm u(clk, rst, duty, out);
+  always #5 clk = ~clk;
+  initial begin #12 rst = 0; #330 duty = 8; #330 duty = 14; #330 $finish; end
+endmodule`}]},
+{t:'Project E · Digital door lock (FSM)',L:3,d:'Unlock when digits 1, 2, 3 are entered in order (2-bit digit, valid strobe v). Wrong digit restarts.',ck:['3-state sequence FSM','valid strobe handling','open output','Tests: right code, wrong code, partial code'],f:[{n:'lock.v',c:`module lock(input clk, rst, v, input [1:0] d, output reg open);
+  reg [1:0] s;
+  always @(posedge clk)
+    if (rst) begin s <= 0; open <= 0; end
+    else if (v) case (s)
+      0: begin s <= (d == 1) ? 1 : 0; open <= 0; end
+      1: s <= (d == 2) ? 2 : (d == 1 ? 1 : 0);
+      2: if (d == 3) begin s <= 0; open <= 1; end
+         else s <= (d == 1) ? 1 : 0;
+      default: s <= 0;
+    endcase
+endmodule`},{n:'tb.v',c:`module tb;
+  reg clk = 0, rst = 1, v = 0; reg [1:0] d = 0; wire open;
+  lock u(clk, rst, v, d, open);
+  always #5 clk = ~clk;
+  initial begin
+    #12 rst = 0;
+    #10 d = 1; v = 1; #10 d = 2; #10 d = 3; #10 v = 0;
+    #10 $display("after 1-2-3: open=%b", open);
+    #10 v = 1; d = 1; #10 d = 3; #10 d = 0; #10 v = 0;
+    #20 $display("after wrong code: open=%b", open); $finish;
+  end
+endmodule`}]});
+/* ---- landscape presenter ---- */
+const AH=()=>document.body.classList.contains('pres')&&innerHeight>innerWidth?innerWidth:innerHeight;
+function fixRot(){const p=document.body.classList.contains('pres');document.body.classList.toggle('rot',p&&innerHeight>innerWidth)}
+const _pr=present;present=function(){_pr();try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}fixRot()};
+const _up=unpresent;unpresent=function(){_up();try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}document.body.classList.remove('rot')};
+addEventListener('resize',()=>{fixRot();if(document.body.classList.contains('pres'))setTimeout(drawSlide,150)});addEventListener('orientationchange',()=>setTimeout(()=>{fixRot();drawSlide()},250));
+
+/* ================= init ================= */
+$('#lang').value=lang;$('#lang').onchange=e=>{lang=e.target.value;setFiles(lang=='v'?VF:HF);show(tab)};
+$('#thm').onclick=()=>{const d=document.documentElement,n=d.dataset.theme=='dark'?'light':'dark';d.dataset.theme=n};
+show('slides');
+</script>
+</body>
+</html>
